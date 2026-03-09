@@ -87,6 +87,7 @@ function pulisci(){
     })
 }
 
+// TODO: aggiungere una funzione che settuppi tutto appena la persona si unisce alla partita, e il controllo del codice della stanza
 
 /* 
 ws.on('message', (message) => {
