@@ -9,6 +9,11 @@ interface Request {
     winner: "X" | "O" | "draft", // Se type === "notice"
 }
 ```
+#### type = Standard di comunicazione per i messaggi
+- Definisce l'azione richiesta. Come il server interpreta i campi.
+#### code = Identificatore univoco della stanza
+#### move = Oggetto contenente le coordinate x e y della mossa
+#### winner = Identifica l'esito della partita
 
 
 ### Dati della richiesta (dal server al client)
@@ -21,3 +26,8 @@ interface Message {
     winner: "X" | "O" | "draft", // Se type === "notice"
 }
 ```
+#### type = Il tipo di evento notificato dal server
+- Come il client interpreta i campi.
+#### message = Contiene il testo descrittivo dell'errore
+#### move = Coordinate dell'ultima mossa valida effettuata
+#### winner = Indica chi ha vinto la partita o se è finita in pareggio
