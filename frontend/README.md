@@ -19,4 +19,5 @@ io intanto scrivo tutti gli span che potrebbero servire per tutte le funzionalit
 |:-:|:-:|:-:|
 |4|5|6|
 |7|8|9|
-- `rematch` (enum): deve contenere d-none in tutti i casi tranne quando bisogna vedere il pulsante di rematch
+- `rematch` : bisogna aggiungere la classe `d-none` all'elemento `#rematch` quando la partita è ancora in corso, questa nasconderà la sezione con tutti i valori da comunicare a fine partita
+- `result` (string): il risultato della partita dal punto di vista dal giocatore attivo

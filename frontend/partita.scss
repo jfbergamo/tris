@@ -10,14 +10,17 @@
     transform: translate(-50%, -50%);
 }
 
-nav .col-6{
+nav .col-4{
     height: 200px;
+}
+
+#rematch .my-centered{
+    height: 100px
 }
 
 .my-badge{
     @extend .text-bg-primary;
     @extend .rounded-4;
-    @extend .text-dark;
     @extend .p-2;
 }
 
@@ -28,4 +31,8 @@ nav .col-6{
 
 table{
     --bs-border-width: 3px !important;
+}
+
+#rematch>.row{
+    height: 100px;
 }

@@ -8410,7 +8410,7 @@ textarea.form-control-lg {
   color: rgba(var(--bs-light-rgb), var(--bs-text-opacity)) !important;
 }
 
-.text-dark, .my-badge {
+.text-dark {
   --bs-text-opacity: 1;
   color: rgba(var(--bs-dark-rgb), var(--bs-text-opacity)) !important;
 }
@@ -11870,8 +11870,12 @@ textarea.form-control-lg {
   transform: translate(-50%, -50%);
 }
 
-nav .col-6 {
+nav .col-4 {
   height: 200px;
+}
+
+#rematch .my-centered {
+  height: 100px;
 }
 
 .cella {
@@ -11881,6 +11885,10 @@ nav .col-6 {
 
 table {
   --bs-border-width: 3px !important;
+}
+
+#rematch > .row {
+  height: 100px;
 }
 
 /*# sourceMappingURL=partita-compiled.css.map */
