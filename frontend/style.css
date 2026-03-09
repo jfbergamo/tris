@@ -1,0 +1,51 @@
+body {
+    background-color: pink;
+    height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#box {
+    display: flex;
+    width:  40vw;
+    height: 40vw;
+    flex-wrap: wrap;
+}
+
+.cell {
+    display: flex;
+    background-color: white;
+    width:  calc(100%/3);
+    height: calc(100%/3);
+    outline: 1vh solid black; /* outline e non border
+        perché border ingrandiva il div 
+        https://stackoverflow.com/a/28643928 */
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 10vw;
+    cursor: pointer;
+}
+
+#reset-btn {
+    margin-top: 3vh;
+    background-color: red;
+    color: gainsboro;
+    font-weight: bold;
+    font-size: 1.4em;
+    border: 0;
+    border-radius: 1vw;
+    padding: 1vw;
+    transition: all 0.3s ease;
+}
+
+#reset-btn:hover {
+    transform: scale(1.2);
+}
