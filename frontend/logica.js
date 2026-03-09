@@ -29,7 +29,7 @@ document.querySelectorAll(".cella").forEach(cella => {
         if (controllaVittoria()) {
             partitaFinita = true;
             setTimeout(() => { 
-                stampa_messaggio("Hai Vinto!","success");
+                stampa_messaggio("Hai Vinto!","text-bg-success");
                 document.getElementById("playerActiveWin").innerText = Number(document.getElementById("playerActiveWin").innerText) + 1;
                 //ws.send(message = notice win);
             }, 200); 
@@ -38,7 +38,7 @@ document.querySelectorAll(".cella").forEach(cella => {
 
         if (controllaPareggio()) { 
             setTimeout(() => { 
-                stampa_messaggio("pareggio","???");
+                stampa_messaggio("pareggio","text-bg-warning");
 
                 //ws.send(message = notice draw);
             }, 200); 
@@ -98,12 +98,12 @@ ws.on('message', (message) => {
         partitaFinita = true;
         let cella = messge.celle
         document.getElementById(cella).innerText = avvSegno;
-        stampa_messaggio("Hai Perso","warning");
+        stampa_messaggio("Hai Perso","text-bg-danger");
         document.getElementById("enemyWin").innerText = Number(document.getElementById("enemyWin").innerText) + 1;
     if notice and draw
         let cella = messge.celle
         document.getElementById(cella).innerText = avvSegno;
-        stampa_messaggio("Pareggio","???");
+        stampa_messaggio("Pareggio","text-bg-warning");
     tuoTurno = true;
 }
 
