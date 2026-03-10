@@ -130,6 +130,14 @@ server.on('connection', (client) => {
                     throw new Error("Unreachable");
                 }
             } break;
+            case "notice": {
+                const room = getRoomByClient(client);
+                if (message.win === "win") {
+                    room.getEnemy(client).sendNotice("lost");
+                } else {
+                    room.getEnemy(client).sendNotice(message.win);
+                }
+            } break;
         }
     })
 
