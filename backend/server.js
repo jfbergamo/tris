@@ -10,6 +10,7 @@ class Room {
         this.host = { wins: 0, name: null, client: null };
         this.guest = { wins: 0, name: null, client: null };
         this.round = 0;
+        this.rematchRequested = false;
     }
     sendMessage(msgObj) {
         const msg = JSON.stringify(msgObj);
@@ -23,12 +24,13 @@ class Room {
     }
     sendStart() {
         console.assert(this.host.client !== null && this.guest.client !== null);
+        const hostStarts = Math.random() * 2 > 1;
         const hostMsg = {
             type: "start",
             setup: {
                 enemy_name: this.guest.name,
                 sign: 'X',
-                your_turn: false // parte l'ospite, per galateo
+                your_turn: hostStarts
             }
         };
         const guestMsg = {
@@ -36,7 +38,7 @@ class Room {
             setup: {
                 enemy_name: this.host.name,
                 sign: 'O',
-                your_turn: true // parte l'ospite, per galateo
+                your_turn: !hostStarts
             }
         };
         this.host.client.send(JSON.stringify(hostMsg));
@@ -104,6 +106,12 @@ server.on('connection', (client) => {
         }));
     }
 
+    client.sendRematchRequested = function() {
+        this.send(JSON.stringify({
+            type: 'rematch_requested',
+        }));
+    }
+
     client.on('message', (data) => {
         const message = data.toString();
         switch (message.type) {
@@ -121,7 +129,7 @@ server.on('connection', (client) => {
                 }
             } break;
             case "move": {
-                const room = getRoomByClient(client);
+                const room = getRoomByClient(server.rooms, client);
                 if (room.host.client === client) {
                     room.guest.client.sendMove(message.move);
                 } else if (room.guest.client === client) {
@@ -131,11 +139,21 @@ server.on('connection', (client) => {
                 }
             } break;
             case "notice": {
-                const room = getRoomByClient(client);
+                const room = getRoomByClient(server.rooms, client);
                 if (message.win === "win") {
                     room.getEnemy(client).sendNotice("lost");
                 } else {
                     room.getEnemy(client).sendNotice(message.win);
+                }
+            } break;
+            case "rematch_request": {
+                const room = getRoomByClient(server.rooms, client);
+                if (!room.rematchRequested) {
+                    room.rematchRequested = true;
+                    room.getEnemy().sendRematchRequested();
+                } else {
+                    room.rematchRequested = false;
+                    room.sendStart();
                 }
             } break;
         }
