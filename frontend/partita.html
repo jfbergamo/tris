@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="it" data-bs-theme="dark">
 
 <head>
     <meta charset="UTF-8">
@@ -19,10 +19,12 @@
                 <div class="col-4 my-centered">
                     <h1 class="my-badge">Turno <span id="turn"></span></h1>
                 </div>
-                <div id="rematch" class="col-4">
-                    <h2 id="result" class="text-center fs-1"></h2>
-                    <div class="my-centered">
-                        <button class="btn btn-primary fs-2">Rematch</button>
+                <div class="col-4">
+                    <div id="rematch">
+                        <h2 id="result" class="text-center fs-1"></h2>
+                        <div class="my-centered">
+                            <button id="requestBtn" class="btn btn-success fs-2">Rematch</button>
+                        </div>
                     </div>
                 </div>
                 <div class="col-4 my-centered text-center">
@@ -32,7 +34,7 @@
         <main>
             <div class="row">
                 <div class="col-3">
-                    <div class="my-badge playerActive text-bg-success">
+                    <div id="playerActiveBadge" class="my-badge playerActive text-bg-success">
                         <h6 id="playerActive" class="fw-bolder text-uppercase text-center"></h6>
                         <p id="playerActiveSymbol" class="text-center fs-1 fw-bolder"></p>
                         <h6 class="fw-bolder text-uppercase text-center">Vittorie:</h6>
@@ -40,64 +42,10 @@
                     </div>
                 </div>
                 <div class="col-6">
-                    <table class="table table-bordered border-primary text-center fs-1 align-middle">
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <div class="ratio ratio-4x3 my-centered">
-                                        <span id="cella-1" class="cella"></span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="ratio ratio-4x3 my-centered">
-                                        <span id="cella-2" class="cella"></span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="ratio ratio-4x3 my-centered">
-                                        <span id="cella-3" class="cella"></span>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="ratio ratio-4x3 my-centered">
-                                        <span id="cella-4" class="cella"></span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="ratio ratio-4x3 my-centered">
-                                        <span id="cella-5" class="cella"></span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="ratio ratio-4x3 my-centered">
-                                        <span id="cella-6" class="cella"></span>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="ratio ratio-4x3 my-centered">
-                                        <span id="cella-7" class="cella"></span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="ratio ratio-4x3 my-centered">
-                                        <span id="cella-8" class="cella"></span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="ratio ratio-4x3 my-centered">
-                                        <span id="cella-9" class="cella"></span>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <table class="table table-bordered border-primary text-center fs-1 align-middle"></table>
                 </div>
                 <div class="col-3">
-                    <div class="my-badge enemy text-bg-success">
+                    <div id="enemyBadge" class="my-badge enemy text-bg-success">
                         <h6 id="enemy" class="fw-bolder text-uppercase text-center"></h6>
                         <p id="enemySymbol" class="text-center fs-1 fw-bolder"></p>
                         <h6 class="fw-bolder text-uppercase text-center">Vittorie:</h6>
@@ -109,6 +57,27 @@
     </div>
 </body>
 <script>
+    function rematch(hide = null){
+        let rematch = document.querySelector("#rematch");
+        if(hide === null){
+            if(rematch.classList.contains("d-none")){
+                rematch.classList.remove("d-none");
+            }else{
+                rematch.classList.add("d-none");
+            }
+        }else{
+            if(hide){
+                if(rematch.classList.contains("d-none")){}else{
+                    rematch.classList.add("d-none");
+                }
+            }else{
+                if(rematch.classList.contains("d-none")){
+                    rematch.classList.remove("d-none");
+                }
+            }
+        }
+    }
+
     function test() {
         function setVar(id, value) {
             document.querySelector("#" + id).innerHTML = value;
@@ -126,14 +95,31 @@
         setVar("cella-9", "X");
         setVar("cella-7", "O");
         setVar("cella-5", "X");
-        // document.querySelector("#rematch").classList.add("d-none");
+        rematch(false);
         setVar("result", "Hai Vinto");
         setVar("playerActiveWin", 2);
         setVar("enemyWin", 1);
         return true;
     }
 
-    document.addEventListener("DOMContentLoaded", test);
+    document.addEventListener("DOMContentLoaded", function(){
+        let table = "";
+        for(let i=0;i<3;i++){
+            table += "<tr>";
+            for(let j=0;j<3;j++){
+                table += `
+                <td>
+                    <div class="ratio ratio-4x3 my-centered">
+                        <span id="cella-${i*3+j+1}" class="cella"></span>
+                    </div>
+                </td>
+                `;
+            }
+            table += "</tr>";
+        }
+        document.querySelector("table").innerHTML = table;
+        // return test();
+    });
 </script>
 
 </html>
