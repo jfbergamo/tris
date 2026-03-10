@@ -26,8 +26,9 @@ interface Request {
 ```typescript
 // Server -> Client
 interface Message {
-    type: "error" | "start" | "move" | "notice" | "rematch_requested",
+    type: "error" | "room_created" | "start" | "move" | "notice" | "rematch_requested",
     message: string, // Se type === "error"
+    code: string, // Se type === "room_created"
     setup: {
         enemy_name: string,
         sign: "X" | "O",
@@ -39,6 +40,7 @@ interface Message {
 ```
 - `type` = Standard di comunicazione per i messaggi
 - `message` = Contiene il testo descrittivo dell'errore (solo se `type` è `error`)
+- `code` = Codice della stanza creata (solo se `type` è `room_created`)
 - `setup` = Dati inviati a inizio partita (solo se `type` è `start`)
     - `enemy_name`: nome dell'avversario
     - `sign`: il segno del giocatore
