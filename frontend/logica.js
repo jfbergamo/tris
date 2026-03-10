@@ -1,5 +1,7 @@
-
+// todo cmabiare quando è il tuo turno e quando no
 const WebSocket = require("ws");
+
+document.getElementById("rematchRequest").addEventListener("click", rematchRequested());
 
 const ws = new WebSocket("ws://localhost:6767");
 
@@ -7,14 +9,42 @@ ws.on('open', () => {
     console.log("connesione aperta");
 });
 
-// per inviare messaggi (ws.send(messagge));
 
-// per chiudere ws.onclose = () => {};
+const params = new URLSearchParams(window.location.search);
+
+const giocatore = params.get("giocatore")?.trim() || ""; // il ? serve in caso il parametro sia null o vuoto, || se il parametro è null da "" in output
+const stanza = params.get("stanza")?.trim() || "";
+
+if(giocatore === ""){
+    window.location.replace("index.html");
+}
+if(params.has("crea")){
+    const Request = {
+        type: "join",
+        username: params.get("giocatore"),
+        code: null
+    };
+    ws.send(JSON.stringify(Request));
+}
+else{
+    if(stanza === ""){
+        window.location.replace("index.html");
+    }
+    const Request = {
+        type: "join",
+        username: params.get("giocatore"),
+        code: params.get("stanza")
+    };
+    ws.send(JSON.stringify(Request));
+}
 
 let partitaFinita = false;
 let mioSegno // il mio simbolo
 let avvSegno // segno avversario
 let tuoTurno // se è il turno del cliente
+const rematchBtn = document.getElementById("requestBtn");
+const playerBadge = getElementById("playerActiveBadge");
+const enemyBadge = getElementById("enemyActiveBadge");
 
 document.querySelectorAll(".cella").forEach(cella => {
   cella.addEventListener("click", () => {
@@ -55,6 +85,7 @@ document.querySelectorAll(".cella").forEach(cella => {
             move : cella.id,
         };
         ws.send(JSON.stringify(Request));
+        setUpTurno();
     }
   });
 });
@@ -83,7 +114,7 @@ function controllaPareggio() {
     return true; 
 }
 
-function stampa_messaggio(msg, addclass) {  // messaggio da inserire , classe da inserire a rematch
+function stampa_messaggio(msg, addclass) { 
     document.getElementById("result").innerText = msg;
     document.getElementById("result").classList.add(addclass);
     document.getElementById("rematch").classList.remove("d_none");
@@ -95,33 +126,64 @@ function pulisci(){
     document.querySelectorAll(".cella").forEach(cella =>{
         cella.innerText = "";
     })
+
+    rematchBtn.classList.remove("btn-succes");
+    rematchBtn.classList.add("btn-primary");
+    rematchBtn.innerText = "rematch";
 }
 
-// TODO: aggiungere una funzione che settuppi tutto appena la persona si unisce alla partita, e il controllo del codice della stanza
+function rematchRequested(){
+    const Request = {
+        type: "rematch_request"
+    };
 
-/* 
+    ws.send(JSON.stringify(Request));
+}
+
+function setUpTurno(){
+    if(tuoTurno){
+        playerBadge.classList.remove("text-bg-secondary");
+        playerBadge.classList.add("text-bg-success");
+        enemyBadge.classList.remove("text-bg-success");
+        enemyBadge.classList.add("text-bg-secondary");
+    }
+    else{
+        playerBadge.classList.add("text-bg-secondary");
+        playerBadge.classList.remove("text-bg-success");
+        enemyBadge.classList.add("text-bg-success");
+        enemyBadge.classList.remove("text-bg-secondary");
+    }
+}
+
+
 ws.on('message', (message) => {
 
-    const msg = JSON.parse(message)
+    const msg = JSON.parse(message);
     switch(msg.type){
         case"error":
-            console.log("e mo so cazzi");
+            console.log(msg.message);
             break;
+
         case "start":
             document.getElementById("enemy").innerText = msg.setup.enemyuser;
             mioSegno = msg.setup.yoursign;
-            document.getElementById("playerActiveSymbol") = mioSegno;
-            avvSegno = mioSegno == "X" ? "O" , "X";
-            document.getElementById("enemySimbol") = avvSegno;
+            document.getElementById("playerActiveSymbol").innerText = mioSegno;
+            avvSegno = mioSegno == "X" ? "O" : "X";
+            document.getElementById("enemySimbol").innerText = avvSegno;
             tuoTurno = msg.setup.yourturn === "true";
+            setUpTurno();
+            pulisci(); 
             partitaFinita = false;
             break;
+
         case "turn":
-            document.getElementById(msg.move) = avvSegno;
+            document.getElementById(msg.move).innerText = avvSegno;
             tuoTurno = true;
+            setUpTurno();
             break;
+
         case "notice":
-            document.getElementById(msg.move) = avvSegno;
+            document.getElementById(msg.move).innerText = avvSegno;
             if(msg.winner === "draw"){
                 stampa_messaggio("Pareggio","text-bg-warning");
             }
@@ -130,7 +192,16 @@ ws.on('message', (message) => {
                 stampa_messaggio("Hai Perso","text-bg-danger");
                 document.getElementById("enemyWin").innerText = Number(document.getElementById("enemyWin").innerText) + 1;
             }
-    }
-}
+            break;
 
-*/
+        case "rematch":
+            //todo cambiare roba
+            rematchBtn.classList.add("btn-succes");
+            rematchBtn.classList.remove("btn-primary");
+            rematchBtn.innerText = "accetti il rematch?";
+
+            break;
+        default:
+            console.log("non so cosa ho ricevuto " + msg.type);
+    }
+});
