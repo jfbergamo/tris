@@ -1,19 +1,15 @@
-/*
-const WebSocket = require('ws');
-const url = 'ws://locahost:6767';
 
-const ws = new WebSocket(url);
+const WebSocket = require("ws");
 
-to opren connection
+const ws = new WebSocket("ws://localhost:6767");
 
 ws.on('open', () => {
     console.log("connesione aperta");
 });
 
- per inviare messaggi (ws.send(messagge));
+// per inviare messaggi (ws.send(messagge));
 
-per chiudere ws.onclose = () => {};
-*/
+// per chiudere ws.onclose = () => {};
 
 let partitaFinita = false;
 let mioSegno // il mio simbolo
@@ -31,7 +27,13 @@ document.querySelectorAll(".cella").forEach(cella => {
             setTimeout(() => { 
                 stampa_messaggio("Hai Vinto!","text-bg-success");
                 document.getElementById("playerActiveWin").innerText = Number(document.getElementById("playerActiveWin").innerText) + 1;
-                //ws.send(message = notice win);
+
+                const Request = {
+                    type : "notice",
+                    move : cella.id,
+                    winner : "win"
+                };
+                ws.send(JSON.stringify(Request));
             }, 200); 
             return;
         }
@@ -39,12 +41,20 @@ document.querySelectorAll(".cella").forEach(cella => {
         if (controllaPareggio()) { 
             setTimeout(() => { 
                 stampa_messaggio("pareggio","text-bg-warning");
-
-                //ws.send(message = notice draw);
+                const Request = {
+                    type : "notice",
+                    move : cella.id,
+                    winner : "draw"
+                };
+                ws.send(JSON.stringify(Request));
             }, 200); 
             return;
         }
-        // ws.send(message = turn)
+        const Request = {
+            type : "turn",
+            move : cella.id,
+        };
+        ws.send(JSON.stringify(Request));
     }
   });
 });
@@ -91,20 +101,36 @@ function pulisci(){
 
 /* 
 ws.on('message', (message) => {
-    if turn (no vittoria)
-        let cella = message.celle
-        document.getElementById(cella).innerText = avvSegno;
-    if notice and lose
-        partitaFinita = true;
-        let cella = messge.celle
-        document.getElementById(cella).innerText = avvSegno;
-        stampa_messaggio("Hai Perso","text-bg-danger");
-        document.getElementById("enemyWin").innerText = Number(document.getElementById("enemyWin").innerText) + 1;
-    if notice and draw
-        let cella = messge.celle
-        document.getElementById(cella).innerText = avvSegno;
-        stampa_messaggio("Pareggio","text-bg-warning");
-    tuoTurno = true;
+
+    const msg = JSON.parse(message)
+    switch(msg.type){
+        case"error":
+            console.log("e mo so cazzi");
+            break;
+        case "start":
+            document.getElementById("enemy").innerText = msg.setup.enemyuser;
+            mioSegno = msg.setup.yoursign;
+            document.getElementById("playerActiveSymbol") = mioSegno;
+            avvSegno = mioSegno == "X" ? "O" , "X";
+            document.getElementById("enemySimbol") = avvSegno;
+            tuoTurno = msg.setup.yourturn === "true";
+            partitaFinita = false;
+            break;
+        case "turn":
+            document.getElementById(msg.move) = avvSegno;
+            tuoTurno = true;
+            break;
+        case "notice":
+            document.getElementById(msg.move) = avvSegno;
+            if(msg.winner === "draw"){
+                stampa_messaggio("Pareggio","text-bg-warning");
+            }
+            else{
+                partitaFinita = true;
+                stampa_messaggio("Hai Perso","text-bg-danger");
+                document.getElementById("enemyWin").innerText = Number(document.getElementById("enemyWin").innerText) + 1;
+            }
+    }
 }
 
 */
