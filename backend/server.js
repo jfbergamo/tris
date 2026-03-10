@@ -120,6 +120,16 @@ server.on('connection', (client) => {
                     room.sendStart();
                 }
             } break;
+            case "move": {
+                const room = getRoomByClient(client);
+                if (room.host.client === client) {
+                    room.guest.client.sendMove(message.move);
+                } else if (room.guest.client === client) {
+                    room.host.client.sendMove(message.move);
+                } else {
+                    throw new Error("Unreachable");
+                }
+            } break;
         }
     })
 
