@@ -1,4 +1,3 @@
-// todo cmabiare quando è il tuo turno e quando no
 const WebSocket = require("ws");
 
 document.getElementById("rematchRequest").addEventListener("click", rematchRequested());
