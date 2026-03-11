@@ -36,7 +36,7 @@ class Room { // Gestisce lo stato della partita e la connessione tra i client
         };
         this.host.client.send(JSON.stringify(hostMsg));
         this.guest.client.send(JSON.stringify(guestMsg));
-        console.log(`GAME: Room ${room.code} started a game.`);
+        console.log(`GAME: Room ${this.code} started a game.`);
     }
 }
 
@@ -124,6 +124,9 @@ server.on('connection', (client) => { // Logica del singolo client
                         return client.sendError("Codice non valido.")
                     }
                     const room = getRoomByCode(rooms, code);
+                    if (room === null) {
+                        return client.sendError('Non è stata trovata una stanza con quel codice.');
+                    }
                     if (room.guest.client !== null) {
                         return client.sendError('Un giocatore è già connessio alla partita.');
                     }
