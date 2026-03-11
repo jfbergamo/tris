@@ -53,52 +53,7 @@
         </main>
     </div>
 </body>
-<script>
-    function rematch(hide = null){
-        let rematch = document.querySelector("#rematch");
-        if(hide === null){
-            if(rematch.classList.contains("d-none")){
-                rematch.classList.remove("d-none");
-            }else{
-                rematch.classList.add("d-none");
-            }
-        }else{
-            if(hide){
-                if(rematch.classList.contains("d-none")){}else{
-                    rematch.classList.add("d-none");
-                }
-            }else{
-                if(rematch.classList.contains("d-none")){
-                    rematch.classList.remove("d-none");
-                }
-            }
-        }
-    }
-
-    function test() {
-        function setVar(id, value) {
-            document.querySelector("#" + id).innerHTML = value;
-        }
-        setVar("turn", 5);
-        setVar("code", "123456");
-        setVar("playerActive", "ssppoocckk");
-        setVar("playerActiveSymbol", "X");
-        setVar("enemy", "nemico");
-        setVar("enemySymbol", "O");
-        document.querySelector(".my-badge.enemy").classList.add("text-bg-secondary");
-        document.querySelector(".my-badge.enemy").classList.remove("text-bg-success");
-        setVar("cella-1", "X");
-        setVar("cella-2", "O");
-        setVar("cella-9", "X");
-        setVar("cella-7", "O");
-        setVar("cella-5", "X");
-        rematch(false);
-        setVar("result", "Hai Vinto");
-        setVar("playerActiveWin", 2);
-        setVar("enemyWin", 1);
-        return true;
-    }
-
+<script src="logica.js">
     document.addEventListener("DOMContentLoaded", function(){
         let table = "";
         for(let i=0;i<3;i++){
@@ -115,7 +70,6 @@
             table += "</tr>";
         }
         document.querySelector("table").innerHTML = table;
-        return test();
     });
 </script>
 
