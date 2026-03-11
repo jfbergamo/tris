@@ -1,0 +1,17 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "description": "uso di variabili html sostituite da js",
+  "scripts": {
+    "sass": "for f in *.scss; do sass --quiet-deps \"$f\" \"${f%.scss}-compiled.css\"; done",
+    "sass:watch": "while true; do for f in *.scss; do sass --quiet-deps \"$f\" \"${f%.scss}-compiled.css\"; done; sleep 1; done"
+  },
+  "devDependencies": {
+    "sass": "^1.72.0"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bootstrap": "^5.3.8"
+  }
+}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stanza ${code}</title>
+    <!-- <script src="partita.js"></script> -->
+    <link rel="stylesheet" href="partita-compiled.css">
+</head>
+
+<body>
+    <div class="container" id="container">
+        <nav>
+            <div class="row">
+                <div class="col-4 my-centered">
+                    <h1 class="my-badge">Turno <span id="turn">0</span></h1>
+                </div>
+                <div class="col-4">
+                    <div id="rematch">
+                        <h2 id="result" class="text-center fs-1"></h2>
+                        <div class="my-centered">
+                            <button id="requestBtn" class="btn btn-success fs-2">Rematch</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4 my-centered text-center">
+                    <h1 class="my-badge">Code: <span id="code"></span></h1>
+                </div>
+        </nav>
+        <main>
+            <div class="row">
+                <div class="col-3">
+                    <div id="playerActiveBadge" class="my-badge playerActive text-bg-success">
+                        <h6 id="playerActive" class="fw-bolder text-uppercase text-center"></h6>
+                        <p id="playerActiveSymbol" class="text-center fs-1 fw-bolder"></p>
+                        <h6 class="fw-bolder text-uppercase text-center">Vittorie:</h6>
+                        <p id="playerActiveWin" class="text-center fs-1 fw-bolder">0</p>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <table class="table table-bordered border-primary text-center fs-1 align-middle"></table>
+                </div>
+                <div class="col-3">
+                    <div id="enemyBadge" class="my-badge enemy text-bg-success">
+                        <h6 id="enemy" class="fw-bolder text-uppercase text-center"></h6>
+                        <p id="enemySymbol" class="text-center fs-1 fw-bolder"></p>
+                        <h6 class="fw-bolder text-uppercase text-center">Vittorie:</h6>
+                        <p id="enemyWin" class="text-center fs-1 fw-bolder">0</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+<script src="logica.js">
+    document.addEventListener("DOMContentLoaded", function(){
+        let table = "";
+        for(let i=0;i<3;i++){
+            table += "<tr>";
+            for(let j=0;j<3;j++){
+                table += `
+                <td>
+                    <div class="ratio ratio-4x3 my-centered">
+                        <span id="cella-${i*3+j+1}" class="cella"></span>
+                    </div>
+                </td>
+                `;
+            }
+            table += "</tr>";
+        }
+        document.querySelector("table").innerHTML = table;
+    });
+</script>
+
+</html>

@@ -8,7 +8,7 @@
 
 ## Divisione gruppi
 
-### Gruppo 1 (Riccardo, Alex, Thmas):
+### Gruppo 1 (Riccardo, Alex, Thomas):
 * Frontend gioco
 
 ### Gruppo 2 (Alejandro, Allen, Nev, Ruben):

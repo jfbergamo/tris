@@ -1,4 +1,4 @@
-import { WebSocketServer } from "ws";
+import { WebSocketServer } from 'ws';
 
 const PORT = 6767;
 const server = new WebSocketServer({ port: PORT });
