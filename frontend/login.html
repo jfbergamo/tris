@@ -9,11 +9,11 @@
 </head>
 
 <body>
-    <p id="msg"></p>
     <form action="/frontend/partita.html">
+        <p id="msg"></p>
         <label>
             Stanza:
-            <input type="text" name="stanza" id="stanza" required>
+            <input type="text" name="stanza" id="stanza">
         </label>
         <label>
             Giocatore:
@@ -24,8 +24,7 @@
     </form>
     <script src="logica.js">
         const params = new URLSearchParams(window.location.search);
-
-        if(params.has("msg")){
+        if (params.has("msg")) {
             document.getElementById("msg").innerText = params.get("msg");
         }
     </script>
