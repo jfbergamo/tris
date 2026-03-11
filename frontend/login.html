@@ -9,6 +9,7 @@
 </head>
 
 <body>
+    <p id="msg"></p>
     <form action="/frontend/partita.html">
         <label>
             Stanza:
@@ -16,7 +17,7 @@
         </label>
         <label>
             Giocatore:
-            <input type="text" name="giocatore" id="giocatore" required>
+            <input type="text" name="giocatore" id="giocatore" maxlength="10" required>
         </label><br>
         <button name="crea" id="crea">Crea</button>
         <button name="unisci" id="unisci">Unisci</button>
