@@ -1,12 +1,10 @@
-document.getElementById("rematchRequest").addEventListener("click", rematchRequested());
-
-const WebSocket = new WebSocket("ws://localhost:6767");
+const ws = new WebSocket("ws://localhost:6767");
 
 const params = new URLSearchParams(window.location.search);
 const giocatore = params.get("giocatore")?.trim() || ""; // il ? serve in caso il parametro sia null o vuoto, || se il parametro è null da "" in output
 const stanza = params.get("stanza")?.trim() || "";
 
-WebSocket.on('open', () => {
+ws.addEventListener('open', () => {
     console.log("connesione aperta");
     if(params.has("crea")){
         const Request = {
@@ -14,7 +12,7 @@ WebSocket.on('open', () => {
             username: params.get("giocatore"),
             code: null
         };
-    WebSocket.send(JSON.stringify(Request));
+    ws.send(JSON.stringify(Request));
     }
     else{
         if(stanza === ""){
@@ -25,7 +23,7 @@ WebSocket.on('open', () => {
             username: params.get("giocatore"),
             code: params.get("stanza")
         };
-        WebSocket.send(JSON.stringify(Request));
+        ws.send(JSON.stringify(Request));
         document.getElementById("code").innerText = stanza;
     }   
 });
@@ -44,12 +42,12 @@ let avvSegno; // segno avversario
 let tuoTurno; // se è il turno del cliente
 const rematchBtn = document.getElementById("requestBtn");
 const playerBadge = document.getElementById("playerActiveBadge");
-const enemyBadge = document.getElementById("enemyActiveBadge");
-const turnCount = document.getElementById("turno");
+const enemyBadge = document.getElementById("enemyBadge");
+const turnCount = document.getElementById("turn");
 const enemyUser = document.getElementById("enemy");
 const playerSimbol = document.getElementById("playerActiveSymbol");
 const enemyWin = document.getElementById("enemyWin");
-const enemySimbol = document.getElementById("enemySimbol");
+const enemySymbol = document.getElementById("enemySymbol");
 const playerWin = document.getElementById("playerActiveWin");
 const codice = document.getElementById("code");
 
@@ -70,7 +68,7 @@ document.querySelectorAll(".cella").forEach(cella => {
                     move : cella.id,
                     winner : "win"
                 };
-                WebSocket.send(JSON.stringify(Request));
+                ws.send(JSON.stringify(Request));
             }, 200); 
             return;
         }
@@ -83,7 +81,7 @@ document.querySelectorAll(".cella").forEach(cella => {
                     move : cella.id,
                     winner : "draw"
                 };
-                WebSocket.send(JSON.stringify(Request));
+                ws.send(JSON.stringify(Request));
             }, 200); 
             return;
         }
@@ -91,7 +89,7 @@ document.querySelectorAll(".cella").forEach(cella => {
             type : "turn",
             move : cella.id,
         };
-        WebSocket.send(JSON.stringify(Request));
+        ws.send(JSON.stringify(Request));
         setUpTurno();
     }
   });
@@ -127,6 +125,8 @@ function stampa_messaggio(msg, addclass) {
     document.getElementById("rematch").classList.remove("d_none");
 }
 
+rematchBtn.addEventListener("click", rematchRequested);
+
 function pulisci(){
     document.getElementById("rematch").classList.add("d_none");
 
@@ -145,11 +145,11 @@ function rematchRequested(){
         type: "rematch_request"
     };
 
-    WebSocket.send(JSON.stringify(Request));
+    ws.send(JSON.stringify(Request));
 }
 
 function setUpTurno(){
-    turnCount.innerText = number(turnCount.innerText) +1;
+    turnCount.innerText = Number(turnCount.innerText) +1;
     if(tuoTurno){
         playerBadge.classList.remove("text-bg-secondary");
         playerBadge.classList.add("text-bg-success");
@@ -164,12 +164,13 @@ function setUpTurno(){
     }
 }
 
-WebSocket.on('message', (message) => {
+ws.addEventListener('message', (message) => {
 
-    const msg = JSON.parse(message);
+    const msg = JSON.parse(message.data);
+    console.log(msg);
     switch(msg.type){
         case "error":
-            window.location.replace("index.html?msg=" + new decodeURIComponent(msg.message));
+            window.location.replace("index.html?msg=" + decodeURIComponent(msg.message));
             break;
         
         case "guest_disconected":
@@ -177,18 +178,18 @@ WebSocket.on('message', (message) => {
             enemyUser.innerText = "";
             enemyWin.innerText = "0";
             playerWin.innerText = "0";
-            enemySimbol = "";
+            enemySymbol = "";
             playerSimbol = "";
 
-        case "roomCreated":
+        case "room_created":
             codice.innerText = msg.code;
             break;
         case "start":
-            enemyUser.innerText = msg.setup.enemyuser;
-            mioSegno = msg.setup.yoursign;
+            enemyUser.innerText = msg.setup.enemy_name;
+            mioSegno = msg.setup.sign;
             playerSimbol.innerText = mioSegno;
             avvSegno = mioSegno == "X" ? "O" : "X";
-            enemySimbol.innerText = avvSegno;
+            enemySymbol.innerText = avvSegno;
             tuoTurno = msg.setup.yourturn === "true";
             pulisci();
             setUpTurno();
