@@ -26,7 +26,7 @@ interface Request {
 ```typescript
 // Server -> Client
 interface Message {
-    type: "error" | "room_created" | "start" | "move" | "notice" | "rematch_requested",
+    type: "error" | "room_created" | "start" | "move" | "notice" | "rematch_requested" | "guest_disconnected",
     message: string, // Se type === "error"
     code: string, // Se type === "room_created"
     setup: {
@@ -49,6 +49,7 @@ interface Message {
     - Il server invierà questo messaggio solo all'avversario dell'utente che ha effettuato la mossa per notificarlo della sua selezione
 - `win` = Messaggio inviato nel caso in cui l'avversario abbia notificato al server di aver vinto o pareggiato (solo se `type` è `notice`)
     - Se l'avversario ha vinto il valore sarà `lost`, in caso di pareggio il valore sarà `draw`
+- Il valore di `type` impostato a `guest_disconnected` notifica l'host che il suo guest si è disconnesso
 
 ### Altre note
 - La partita inizia appena l'ospite entra nella partita dell'host, in questo modo non sono necessarie lobby o altre interfacce
