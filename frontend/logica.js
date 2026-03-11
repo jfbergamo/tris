@@ -50,6 +50,11 @@ const rematchBtn = document.getElementById("requestBtn");
 const playerBadge = document.getElementById("playerActiveBadge");
 const enemyBadge = document.getElementById("enemyActiveBadge");
 const turnCount = document.getElementById("turno");
+const enemyUser = document.getElementById("enemy");
+const playerSimbol = document.getElementById("playerActiveSymbol");
+const enemyWin = document.getElementById("enemyWin");
+const enemySimbol = document.getElementById("enemySimbol");
+const playerWin = document.getElementById("playerActiveWin");
 
 document.querySelectorAll(".cella").forEach(cella => {
   cella.addEventListener("click", () => {
@@ -61,7 +66,7 @@ document.querySelectorAll(".cella").forEach(cella => {
             partitaFinita = true;
             setTimeout(() => { 
                 stampa_messaggio("Hai Vinto!","text-bg-success");
-                document.getElementById("playerActiveWin").innerText = Number(document.getElementById("playerActiveWin").innerText) + 1;
+                playerWin.innerText = Number(playerWin.innerText) + 1;
 
                 const Request = {
                     type : "notice",
@@ -169,15 +174,24 @@ ws.on('message', (message) => {
         case "error":
             window.location.replace("index.html?msg=" + new decodeURIComponent(msg.message));
             break;
+        
+        case "guest_disconected":
+            alert("il guest si è disconesso");
+            enemyUser.innerText = "";
+            enemyWin.innerText = "0";
+            playerWin.innerText = "0";
+            enemySimbol = "";
+            playerSimbol = "";
+
         case "roomCreated":
             document.getElementById("code").innerText = msg.code;
             break;
         case "start":
-            document.getElementById("enemy").innerText = msg.setup.enemyuser;
+            enemyUser.innerText = msg.setup.enemyuser;
             mioSegno = msg.setup.yoursign;
-            document.getElementById("playerActiveSymbol").innerText = mioSegno;
+            playerSimbol.innerText = mioSegno;
             avvSegno = mioSegno == "X" ? "O" : "X";
-            document.getElementById("enemySimbol").innerText = avvSegno;
+            enemySimbol.innerText = avvSegno;
             tuoTurno = msg.setup.yourturn === "true";
             pulisci();
             setUpTurno();
@@ -198,7 +212,7 @@ ws.on('message', (message) => {
             else{
                 partitaFinita = true;
                 stampa_messaggio("Hai Perso","text-bg-danger");
-                document.getElementById("enemyWin").innerText = Number(document.getElementById("enemyWin").innerText) + 1;
+                enemyWin.innerText = Number(enemyWin.innerText) + 1;
             }
             break;
 
