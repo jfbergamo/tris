@@ -1,8 +1,8 @@
-const ws = require('ws');
+import { WebSocketServer } from "ws";
 
 const PORT = 6767;
 
-const server = new ws.Server({ port: PORT });
+const server = new WebSocketServer({ port: PORT });
 
 class Room {
     constructor() {
