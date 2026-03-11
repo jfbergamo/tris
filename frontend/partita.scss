@@ -1,0 +1,141 @@
+// =======================
+// BOOTSTRAP CORE MINIMO
+// =======================
+
+@import "../node_modules/bootstrap/scss/functions";
+@import "../node_modules/bootstrap/scss/variables";
+@import "../node_modules/bootstrap/scss/maps";
+@import "../node_modules/bootstrap/scss/mixins";
+
+
+// =======================
+// BASE
+// =======================
+
+@import "../node_modules/bootstrap/scss/root";
+@import "../node_modules/bootstrap/scss/reboot";
+
+
+// =======================
+// GRID (container,row,col)
+// =======================
+
+@import "../node_modules/bootstrap/scss/containers";
+@import "../node_modules/bootstrap/scss/grid";
+
+
+// =======================
+// COMPONENTI USATI
+// =======================
+
+@import "../node_modules/bootstrap/scss/buttons";
+@import "../node_modules/bootstrap/scss/tables";
+@import "../node_modules/bootstrap/scss/helpers/ratio";
+
+
+// =======================
+// MINI UTILITIES (manuali)
+// =======================
+
+.text-center{
+    text-align:center;
+}
+
+.align-middle{
+    vertical-align:middle;
+}
+
+.text-uppercase{
+    text-transform:uppercase;
+}
+
+.fw-bolder{
+    font-weight:bolder;
+}
+
+.fs-1{
+    font-size:2.5rem;
+}
+
+.fs-2{
+    font-size:2rem;
+}
+
+.p-2{
+    padding:.5rem;
+}
+
+.rounded-4{
+    border-radius:1rem;
+}
+
+.d-none{
+    display:none;
+}
+
+
+// =======================
+// COLOR UTILITIES USATE
+// =======================
+
+.text-bg-primary{
+    color:#fff;
+    background-color:$primary;
+}
+
+.text-bg-success{
+    color:#fff;
+    background-color:$success;
+}
+
+.text-bg-secondary{
+    color:#fff;
+    background-color:$secondary;
+}
+
+.border-primary{
+    border-color:$primary !important;
+}
+
+
+// =======================
+// TUO CSS
+// =======================
+
+.my-centered{
+    position:relative;
+}
+
+.my-centered>*{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+}
+
+nav .col-4{
+    height:200px;
+}
+
+#rematch .my-centered{
+    height:100px;
+}
+
+.my-badge{
+    @extend .text-bg-primary;
+    @extend .rounded-4;
+    @extend .p-2;
+}
+
+.cella{
+    width:auto;
+    height:auto;
+}
+
+table{
+    --bs-border-width:3px !important;
+}
+
+#rematch>.row{
+    height:100px;
+}
