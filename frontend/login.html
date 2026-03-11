@@ -22,9 +22,9 @@
         <button name="crea" id="crea">Crea</button>
         <button name="unisci" id="unisci">Unisci</button>
     </form>
-    <script>
+    <script src="logica.js">
         const params = new URLSearchParams(window.location.search);
-        if(params.has("msg")){
+        if (params.has("msg")) {
             document.getElementById("msg").innerText = params.get("msg");
         }
     </script>
