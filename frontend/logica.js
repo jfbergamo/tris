@@ -200,7 +200,6 @@ ws.addEventListener("message", (event) => {
             break;
 
         case "rematch":
-            //todo cambiare roba
             rematchBtn.classList.add("btn-succes");
             rematchBtn.classList.remove("btn-primary");
             rematchBtn.innerText = "accetti il rematch?";
