@@ -1,18 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tris</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Login</title>
+    <link rel="stylesheet" href="login.css">
 </head>
+
 <body>
-    <div class="container">
-        <h1 id="turn-display"></h1>
-        <div id="box"></div>
-        <button id="reset-btn">RESET</button>
-    </div>
-    <script src="index.js"></script>
-    <meta http-equiv="refresh" content="0; url=/frontend/partita.html">
+    <form action="partita.html">
+        <p id="msg"></p>
+        <label>
+            Stanza:
+            <input type="text" name="stanza" id="stanza">
+        </label>
+        <label>
+            Giocatore:
+            <input type="text" name="giocatore" id="giocatore" maxlength="10" required>
+        </label><br>
+        <button name="crea" id="crea">Crea</button>
+        <button name="unisci" id="unisci">Unisci</button>
+    </form>
+    <script src="logica.js">
+        const params = new URLSearchParams(window.location.search);
+        if (params.has("msg")) {
+            document.getElementById("msg").innerText = params.get("msg");
+        }
+    </script>
 </body>
+
 </html>

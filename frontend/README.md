@@ -5,10 +5,12 @@ io intanto scrivo tutti gli span che potrebbero servire per tutte le funzionalit
 # variabili
 - `code` (string): il codice della stanza, nello stesso formato in cui viene confrontato nell'inserimento nella stanza
 - `turn` (int): le mosse eseguite finora, quindi quando la pagina viene inizializzata sarà 0
+- `playerActiveBadge` : id del div a cui applicare le classi per modificare il badge del playerActive
 - `playerActive` (string): il nome utente del giocatore
     - bisogna aggiungere la classe `text-bg-secondary` all'oggetto .my-badge.playerActive nel momento in cui non è il giocatore che deve fare la mossa e aggiungere la classe `text-bg-success` nel momento in cui è il giocatore che deve fare la mossa
 - `playerActiveWin` (int): le partite vinte dal giocatore nella stanza corrente
 - `playerActiveSymbol` (char): il simbolo usato dal giocatore 
+- `enemyBadge` : id del div a cui applicare le classi per modificare il badge del enemy
 - `enemy` (string): il nome utente del giocatore nemico
     - bisogna aggiungere la classe `text-bg-secondary` all'oggetto .my-badge.enemy nel momento in cui non è il giocatore che deve fare la mossa e aggiungere la classe `text-bg-success` nel momento in cui è il giocatore che deve fare la mossa
 - `enemyWin` (int): le partite vinte dal giocatore nemico nella stanza corrente
