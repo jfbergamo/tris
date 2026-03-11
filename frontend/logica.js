@@ -8,7 +8,7 @@ ws.on('open', () => {
     console.log("connesione aperta");
 });
 
-
+// TODO gestire il codice sbagliato
 const params = new URLSearchParams(window.location.search);
 
 const giocatore = params.get("giocatore")?.trim() || ""; // il ? serve in caso il parametro sia null o vuoto, || se il parametro è null da "" in output
@@ -30,7 +30,7 @@ if(params.has("crea")){
 }
 else{
     if(stanza === ""){
-        window.location.replace("index.html");
+        window.location.replace("index.html?msg=" + encodeURIComponent("inserire un codice stanza"));
     }
     const Request = {
         type: "join",
