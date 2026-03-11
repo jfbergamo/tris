@@ -5,7 +5,6 @@ const giocatore = params.get("giocatore")?.trim() || ""; // il ? serve in caso i
 const stanza = params.get("stanza")?.trim() || "";
 
 ws.addEventListener('open', () => {
-    console.log("connesione aperta");
     if(params.has("crea")){
         const Request = {
             type: "join",
@@ -35,6 +34,7 @@ if(giocatore.length>10){
     window.location.replace("index.html?msg=" + encodeURIComponent("lo username non può superare i 10 caratteri"));
 }
 document.getElementById("playerActive").innerText = giocatore;
+//document.getElementById("playerActive").innerText = giocatore;
 
 let partitaFinita = false;
 let mioSegno; // il mio simbolo
@@ -45,54 +45,66 @@ const playerBadge = document.getElementById("playerActiveBadge");
 const enemyBadge = document.getElementById("enemyBadge");
 const turnCount = document.getElementById("turn");
 const enemyUser = document.getElementById("enemy");
-const playerSimbol = document.getElementById("playerActiveSymbol");
+let playerSimbol = document.getElementById("playerActiveSymbol");
 const enemyWin = document.getElementById("enemyWin");
-const enemySymbol = document.getElementById("enemySymbol");
+let enemySymbol = document.getElementById("enemySymbol");
 const playerWin = document.getElementById("playerActiveWin");
 const codice = document.getElementById("code");
 
-document.querySelectorAll(".cella").forEach(cella => {
-  cella.addEventListener("click", () => {
-    if (cella.innerText === "" && !partitaFinita && tuoTurno) {
-        tuoTurno = false;
-        cella.innerText = mioSegno;
-
-        if (controllaVittoria()) {
-            partitaFinita = true;
-            setTimeout(() => { 
-                stampa_messaggio("Hai Vinto!","text-bg-success");
-                playerWin.innerText = Number(playerWin.innerText) + 1;
-
-                const Request = {
-                    type : "notice",
-                    move : cella.id,
-                    winner : "win"
-                };
-                ws.send(JSON.stringify(Request));
-            }, 200); 
-            return;
-        }
-
-        if (controllaPareggio()) { 
-            setTimeout(() => { 
-                stampa_messaggio("pareggio","text-bg-warning");
-                const Request = {
-                    type : "notice",
-                    move : cella.id,
-                    winner : "draw"
-                };
-                ws.send(JSON.stringify(Request));
-            }, 200); 
-            return;
-        }
-        const Request = {
-            type : "turn",
-            move : cella.id,
-        };
-        ws.send(JSON.stringify(Request));
-        setUpTurno();
+// crea tabella
+/*let table = "";
+for(let i=0;i<3;i++){
+    table += "<tr>";
+    for(let j=0;j<3;j++){
+        table += `
+        <td>
+            <div class="ratio ratio-4x3 my-centered">
+                <span id="cella-${i*3+j+1}" class="cella"></span>
+            </div>
+        </td>`;
     }
-  });
+    table += "</tr>";
+}
+document.querySelector(".table").innerHTML = table;*/
+
+document.querySelectorAll("td").forEach(td => {
+    td.addEventListener("click", () => {
+        const cella = td.querySelector(".cella");
+        if (cella.innerText === "" && !partitaFinita && tuoTurno) {
+            tuoTurno = false;
+            cella.innerText = mioSegno;
+
+            if (controllaVittoria()) {
+                partitaFinita = true;
+                setTimeout(() => {
+                    stampa_messaggio("Hai Vinto!", "text-bg-success");
+                    playerWin.innerText = Number(playerWin.innerText) + 1;
+                    const Request = { 
+                        type: "notice", 
+                        move: cella.id, 
+                        winner: "win" };
+                    ws.send(JSON.stringify(Request));
+                }, 200);
+                return;
+            }
+
+            if (controllaPareggio()) {
+                setTimeout(() => {
+                    stampa_messaggio("pareggio", "text-bg-warning");
+                    const Request = { type: "notice", move: cella.id, winner: "draw" };
+                    ws.send(JSON.stringify(Request));
+                }, 200);
+                return;
+            }
+
+            const Request = { 
+                type: "move", 
+                move: cella.id };
+            ws.send(JSON.stringify(Request));
+            console.log("messaggio inviato");
+            setUpTurno();
+        }
+    });
 });
 
 function controllaVittoria() {
@@ -114,7 +126,8 @@ function controllaVittoria() {
 function controllaPareggio() { 
     const celle = document.querySelectorAll(".cella");
     for (let cella of celle) { 
-            return cella.textContent === ""; 
+            if( cella.textContent === "")
+                return false; 
     }
     return true; 
 }
@@ -167,7 +180,6 @@ function setUpTurno(){
 ws.addEventListener('message', (message) => {
 
     const msg = JSON.parse(message.data);
-    console.log(msg);
     switch(msg.type){
         case "error":
             window.location.replace("index.html?msg=" + decodeURIComponent(msg.message));
@@ -178,8 +190,8 @@ ws.addEventListener('message', (message) => {
             enemyUser.innerText = "";
             enemyWin.innerText = "0";
             playerWin.innerText = "0";
-            enemySymbol = "";
-            playerSimbol = "";
+            enemySymbol.innerText = "";
+            playerSimbol.innerText = "";
 
         case "room_created":
             codice.innerText = msg.code;
@@ -190,13 +202,14 @@ ws.addEventListener('message', (message) => {
             playerSimbol.innerText = mioSegno;
             avvSegno = mioSegno == "X" ? "O" : "X";
             enemySymbol.innerText = avvSegno;
-            tuoTurno = msg.setup.yourturn === "true";
+            tuoTurno = msg.setup.your_turn;
             pulisci();
             setUpTurno();
             partitaFinita = false;
             break;
 
-        case "turn":
+        case "move":
+            console.log("messaggio ricevuto");
             document.getElementById(msg.move).innerText = avvSegno;
             tuoTurno = true;
             setUpTurno();
