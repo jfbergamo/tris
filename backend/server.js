@@ -1,7 +1,6 @@
 import { WebSocketServer } from "ws";
 
 const PORT = 6767;
-
 const server = new WebSocketServer({ port: PORT });
 
 class Room { //gestisce la connessione tra i client
@@ -54,7 +53,6 @@ function getRoomByCode(rooms, code) { //controlla che codice accesso sia === cod
     }
     return null;
 }
-
 function getRoomByClient(rooms, client) {
     for (const room of rooms) {
         if ([room.host.client, room.guest.client].includes(client)) {
@@ -91,21 +89,18 @@ server.on('connection', (client) => { //event listener che cerca connessioni
             code: code
         }));
     };
-
     client.sendMove = function(move) {
         this.send(JSON.stringify({
             type: 'move',
             move: move
         }));
     };
-
     client.sendNotice = function(win) {
         this.send(JSON.stringify({
             type: 'notice',
             win: win
         }));
     }
-
     client.sendRematchRequested = function() {
         this.send(JSON.stringify({
             type: 'rematch_requested',
@@ -117,12 +112,12 @@ server.on('connection', (client) => { //event listener che cerca connessioni
         switch (message.type) {
             case "join": {
                 const code = message.code;
-                if (code === null) {
+                if (code === null) { //se codice null crea nuova stanza
                     const room = new Room();
                     room.host.client = client;
                     server.rooms.push(room);
                     client.sendRoomCreated(room.code);
-                } else {
+                } else { //entra nella stanza
                     const room = getRoomByCode(server.rooms, code);
                     room.guest.client = client;
                     room.sendStart();
@@ -130,7 +125,7 @@ server.on('connection', (client) => { //event listener che cerca connessioni
             } break;
             case "move": {
                 const room = getRoomByClient(server.rooms, client);
-                if (room.host.client === client) {
+                if (room.host.client === client) { //
                     room.guest.client.sendMove(message.move);
                 } else if (room.guest.client === client) {
                     room.host.client.sendMove(message.move);
@@ -138,7 +133,7 @@ server.on('connection', (client) => { //event listener che cerca connessioni
                     throw new Error("Unreachable");
                 }
             } break;
-            case "notice": {
+            case "notice": { //messaggio da un client al server che lo dirà all'avversario
                 const room = getRoomByClient(server.rooms, client);
                 if (message.win === "win") {
                     room.getEnemy(client).sendNotice("lost");
