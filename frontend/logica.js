@@ -15,7 +15,10 @@ const giocatore = params.get("giocatore")?.trim() || ""; // il ? serve in caso i
 const stanza = params.get("stanza")?.trim() || "";
 
 if(giocatore === ""){
-    window.location.replace("index.html");
+    window.location.replace("index.html?msg=" + encodeURIComponent("inserire un username")); // + encodeURIComponent codifica la stringa in modo che sia più leggibili, params.get la decodifica senza problemi
+}
+if(giocatore.length>10){
+    window.location.replace("index.html?msg=" + encodeURIComponent("lo username non può superare i 10 caratteri"));
 }
 if(params.has("crea")){
     const Request = {
@@ -42,8 +45,9 @@ let mioSegno // il mio simbolo
 let avvSegno // segno avversario
 let tuoTurno // se è il turno del cliente
 const rematchBtn = document.getElementById("requestBtn");
-const playerBadge = getElementById("playerActiveBadge");
-const enemyBadge = getElementById("enemyActiveBadge");
+const playerBadge = document.getElementById("playerActiveBadge");
+const enemyBadge = document.getElementById("enemyActiveBadge");
+const turnCount = document.getElementById("turno");
 
 document.querySelectorAll(".cella").forEach(cella => {
   cella.addEventListener("click", () => {
@@ -129,6 +133,7 @@ function pulisci(){
     rematchBtn.classList.remove("btn-succes");
     rematchBtn.classList.add("btn-primary");
     rematchBtn.innerText = "rematch";
+    turnCount.innerText = "0";
 }
 
 function rematchRequested(){
@@ -140,6 +145,7 @@ function rematchRequested(){
 }
 
 function setUpTurno(){
+    turnCount.innerText = number(turnCount.innerText) +1;
     if(tuoTurno){
         playerBadge.classList.remove("text-bg-secondary");
         playerBadge.classList.add("text-bg-success");
@@ -153,7 +159,6 @@ function setUpTurno(){
         enemyBadge.classList.remove("text-bg-secondary");
     }
 }
-
 
 ws.on('message', (message) => {
 
@@ -170,8 +175,8 @@ ws.on('message', (message) => {
             avvSegno = mioSegno == "X" ? "O" : "X";
             document.getElementById("enemySimbol").innerText = avvSegno;
             tuoTurno = msg.setup.yourturn === "true";
+            pulisci();
             setUpTurno();
-            pulisci(); 
             partitaFinita = false;
             break;
 
