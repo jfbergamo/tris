@@ -6,15 +6,9 @@ const server = new WebSocketServer({ port: PORT });
 class Room { //gestisce la connessione tra i client
     constructor() {
         this.code = generateCode();
-        this.host = { wins: 0, name: null, client: null };
-        this.guest = { wins: 0, name: null, client: null };
-        this.round = 0;
+        this.host =  { name: null, client: null };
+        this.guest = { name: null, client: null };
         this.rematchRequested = false;
-    }
-    sendMessage(msgObj) { //gestisce l'invio del messaggio
-        const msg = JSON.stringify(msgObj);
-        if (this.host.client) this.host.client.send(msg);
-        if (this.guest.client) this.guest.client.send(msg);
     }
     getEnemy(client) { //chiamato quando entra un 2 client
         if (this.host.client === client) return this.guest.client;
@@ -45,31 +39,26 @@ class Room { //gestisce la connessione tra i client
     }
 }
 
-function getRoomByCode(rooms, code) { //controlla che codice accesso sia === codice di una stanza esistente, restituisce stanza else null
-    for (const room of rooms) {
-        if (room.code === code) {
-            return room;
-        }
-    }
+function getRoomByCode(rooms, code) { // restituisce la stanza con il codice inserito
+    const room = rooms.filter(x => x.code === code);
+    console.assert(room.length <= 1);
+    if (room.length > 0) return room[0];
     return null;
 }
+
 function getRoomByClient(rooms, client) {
-    for (const room of rooms) {
-        if ([room.host.client, room.guest.client].includes(client)) {
-            return room;
-        }
-    }
+    const room = rooms.filter(x => [x.host.client, x.guest.client].includes(client));
+    console.assert(room.length <= 1);
+    if (room.length > 0) return room[0];
     return null;
 }
 
 function generateCode() {
-    return Date.now()
-           .toString()
-           .split('')
-           .reverse()
-           .slice(0,6)
-           .reverse()
-           .join('');
+    const code = [];
+    for (let i = 0; i < 6; i++) {
+        code[i] = Math.floor(Math.random() * 10)
+    }
+    return code.join('');
 }
 
 server.on('connection', (client) => { //event listener che cerca connessioni
