@@ -4,7 +4,7 @@ const PORT = 6767;
 
 const server = new WebSocketServer({ port: PORT });
 
-class Room {
+class Room { //gestisce la connessione tra i client
     constructor() {
         this.code = generateCode();
         this.host = { wins: 0, name: null, client: null };
@@ -12,17 +12,17 @@ class Room {
         this.round = 0;
         this.rematchRequested = false;
     }
-    sendMessage(msgObj) {
+    sendMessage(msgObj) { //gestisce l'invio del messaggio
         const msg = JSON.stringify(msgObj);
         if (this.host.client) this.host.client.send(msg);
         if (this.guest.client) this.guest.client.send(msg);
     }
-    getEnemy(client) {
+    getEnemy(client) { //chiamato quando entra un 2 client
         if (this.host.client === client) return this.guest.client;
         if (this.guest.client === client) return this.host.client;
         throw new Error("Unreachable");
     }
-    sendStart() {
+    sendStart() { //metodo che invia ai client le variabili di aprtita
         console.assert(this.host.client !== null && this.guest.client !== null);
         const hostStarts = Math.random() * 2 > 1;
         const hostMsg = {
@@ -46,7 +46,7 @@ class Room {
     }
 }
 
-function getRoomByCode(rooms, code) {
+function getRoomByCode(rooms, code) { //controlla che codice accesso sia === codice di una stanza esistente, restituisce stanza else null
     for (const room of rooms) {
         if (room.code === code) {
             return room;
@@ -74,10 +74,10 @@ function generateCode() {
            .join('');
 }
 
-server.on('connection', (client) => {
+server.on('connection', (client) => { //event listener che cerca connessioni
     console.log('Un client si è connesso.');
 
-    server.rooms = [];
+    server.rooms = []; //istanzia array vuoto per memorrizare stanze
 
     client.sendError = function(errorMsg) {
         this.send(JSON.stringify({
