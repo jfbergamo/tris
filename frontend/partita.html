@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stanza ${code}</title>
-    <!-- <script src="partita.js"></script> -->
+    <script src="logica.js"></script>
     <link rel="stylesheet" href="partita-compiled.css">
 </head>
 
@@ -17,7 +17,7 @@
                     <h1 class="my-badge">Turno <span id="turn">0</span></h1>
                 </div>
                 <div class="col-4">
-                    <div id="rematch">
+                    <div id="rematch" class="d-none">
                         <h2 id="result" class="text-center fs-1"></h2>
                         <div class="my-centered">
                             <button id="requestBtn" class="btn btn-success fs-2">Rematch</button>
@@ -53,7 +53,7 @@
         </main>
     </div>
 </body>
-<script src="logica.js">
+<script>
     document.addEventListener("DOMContentLoaded", function(){
         let table = "";
         for(let i=0;i<3;i++){
