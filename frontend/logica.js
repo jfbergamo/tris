@@ -38,6 +38,7 @@ else{
         code: params.get("stanza")
     };
     ws.send(JSON.stringify(Request));
+    document.getElementById("code").innerText = stanza;
 }
 
 let partitaFinita = false;
@@ -164,10 +165,13 @@ ws.on('message', (message) => {
 
     const msg = JSON.parse(message);
     switch(msg.type){
-        case"error":
+        case "error":
             console.log(msg.message);
             break;
 
+        case "roomCreated":
+            document.getElementById("code").innerText = msg.code;
+            break;
         case "start":
             document.getElementById("enemy").innerText = msg.setup.enemyuser;
             mioSegno = msg.setup.yoursign;
