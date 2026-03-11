@@ -106,7 +106,7 @@ server.on('connection', (client) => { // Logica del singolo client
     ///////////////////////// GESTIONE EVENTI CLIENT
 
     client.on('message', (data) => {
-        const message = data.toString();
+        const message = JSON.parse(data.toString());
         switch (message.type) {
             case "join": {
                 const code = message.code;
@@ -116,7 +116,13 @@ server.on('connection', (client) => { // Logica del singolo client
                     server.rooms.push(room);
                     client.sendRoomCreated(room.code);
                 } else { // Entra nella stanza
+                    if (!code.match("^\\d{6}$")) { // Verfica se il codice è valido con una regexp
+                        return client.sendError("Codice non valido.")
+                    }
                     const room = getRoomByCode(server.rooms, code);
+                    if (room.guest.client !== null) {
+                        return client.sendError('Un giocatore è già connessio alla partita.');
+                    }
                     room.guest.client = client;
                     room.sendStart();
                 }
@@ -149,7 +155,8 @@ server.on('connection', (client) => { // Logica del singolo client
         if (room === null) return;
         if (client === room.guest.client) {
             room.guest.client.sendGuestDisconnected()
-            room.guest.client = { name: null, client: null };
+            room.guest.name   = null;
+            room.guest.client = null;
             return;
         }
         if (room.guest.client !== null) {
