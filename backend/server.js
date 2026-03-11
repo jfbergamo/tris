@@ -36,6 +36,7 @@ class Room { // Gestisce lo stato della partita e la connessione tra i client
         };
         this.host.client.send(JSON.stringify(hostMsg));
         this.guest.client.send(JSON.stringify(guestMsg));
+        console.log(`GAME: Room ${room.code} started a game.`);
     }
 }
 
@@ -64,7 +65,7 @@ function generateCode() { // Genera il codice identificativo della stanza
 const rooms = []; // Array vuoto per memorizzare stanze
 
 server.on('connection', (client) => { // Logica del singolo client
-    console.log('Un client si è connesso.');
+    console.log('INFO: A client just connected.');
 
     ///////////////////////// METODI DEL CLIENT
 
@@ -107,14 +108,17 @@ server.on('connection', (client) => { // Logica del singolo client
 
     client.on('message', (data) => {
         const message = JSON.parse(data.toString());
+        console.log(`INFO: Message received: ${data}`);
         switch (message.type) {
             case "join": {
                 const code = message.code;
                 if (code === null) { // Se il codice è null crea una nuova stanza
                     const room = new Room();
                     room.host.client = client;
+                    room.host.name = message.username;
                     rooms.push(room);
                     client.sendRoomCreated(room.code);
+                    console.log(`ROOM: User ${room.host.name} created new room with code ${room.code}`);
                 } else { // Entra nella stanza
                     if (!code.match("^\\d{6}$")) { // Verfica se il codice è valido con una regexp
                         return client.sendError("Codice non valido.")
@@ -124,6 +128,8 @@ server.on('connection', (client) => { // Logica del singolo client
                         return client.sendError('Un giocatore è già connessio alla partita.');
                     }
                     room.guest.client = client;
+                    room.guest.name = message.username;
+                    console.log(`ROOM: User ${room.guest.name} joined room with code ${room.code}`);
                     room.sendStart();
                 }
             } break;
@@ -135,34 +141,39 @@ server.on('connection', (client) => { // Logica del singolo client
                 const room = getRoomByClient(rooms, client);
                 room.getEnemy(client)
                     .sendNotice(message.win === "win" ? "lost" : message.win);
+                console.log(`GAME: A user finished a game on room ${room.code}`);
             } break;
             case "rematch_request": {
                 const room = getRoomByClient(rooms, client);
                 if (!room.rematchRequested) {
                     room.rematchRequested = true;
                     room.getEnemy().sendRematchRequested();
+                    console.log(`GAME: a player asked a rematch on room ${room.code}`);
                 } else {
                     room.rematchRequested = false;
                     room.sendStart();
+                    console.log(`GAME: A rematch has started on room ${room.code}`);
                 }
             } break;
         }
     })
 
     client.on('close', () => {
-        console.log('Un client si è disconnesso.');
+        console.log('INFO: A client disconnected.');
         const room = getRoomByClient(rooms, client);
         if (room === null) return;
         if (client === room.guest.client) {
             room.guest.client.sendGuestDisconnected()
             room.guest.name   = null;
             room.guest.client = null;
+            console.log(`ROOM: Guest disconnected from room ${room.code}`);
             return;
         }
         if (room.guest.client !== null) {
             room.guest.client.sendError("L'host si è disconnesso");
             room.guest.client.close();
         }
+        console.log(`ROOM: Host disconnected from room ${room.code}, removing it...`);
         rooms.splice(rooms.indexOf(room), 1);
     });
 });
