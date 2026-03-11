@@ -1,17 +1,34 @@
-const WebSocket = require("ws");
-
 document.getElementById("rematchRequest").addEventListener("click", rematchRequested());
 
-const ws = new WebSocket("ws://localhost:6767");
-
-ws.on('open', () => {
-    console.log("connesione aperta");
-});
+const WebSocket = new WebSocket("ws://localhost:6767");
 
 const params = new URLSearchParams(window.location.search);
-
 const giocatore = params.get("giocatore")?.trim() || ""; // il ? serve in caso il parametro sia null o vuoto, || se il parametro è null da "" in output
 const stanza = params.get("stanza")?.trim() || "";
+
+WebSocket.on('open', () => {
+    console.log("connesione aperta");
+    if(params.has("crea")){
+        const Request = {
+            type: "join",
+            username: params.get("giocatore"),
+            code: null
+        };
+    WebSocket.send(JSON.stringify(Request));
+    }
+    else{
+        if(stanza === ""){
+            window.location.replace("index.html?msg=" + encodeURIComponent("inserire un codice stanza"));
+        }
+        const Request = {
+            type: "join",
+            username: params.get("giocatore"),
+            code: params.get("stanza")
+        };
+        WebSocket.send(JSON.stringify(Request));
+        document.getElementById("code").innerText = stanza;
+    }   
+});
 
 if(giocatore === ""){
     window.location.replace("index.html?msg=" + encodeURIComponent("inserire un username")); // + encodeURIComponent codifica la stringa in modo che sia più leggibili, params.get la decodifica senza problemi
@@ -19,33 +36,12 @@ if(giocatore === ""){
 if(giocatore.length>10){
     window.location.replace("index.html?msg=" + encodeURIComponent("lo username non può superare i 10 caratteri"));
 }
-document.getElementById("playerActive").innerText = params.giocatore;
-
-if(params.has("crea")){
-    const Request = {
-        type: "join",
-        username: params.get("giocatore"),
-        code: null
-    };
-    ws.send(JSON.stringify(Request));
-}
-else{
-    if(stanza === ""){
-        window.location.replace("index.html?msg=" + encodeURIComponent("inserire un codice stanza"));
-    }
-    const Request = {
-        type: "join",
-        username: params.get("giocatore"),
-        code: params.get("stanza")
-    };
-    ws.send(JSON.stringify(Request));
-    document.getElementById("code").innerText = stanza;
-}
+document.getElementById("playerActive").innerText = giocatore;
 
 let partitaFinita = false;
-let mioSegno // il mio simbolo
-let avvSegno // segno avversario
-let tuoTurno // se è il turno del cliente
+let mioSegno; // il mio simbolo
+let avvSegno; // segno avversario
+let tuoTurno; // se è il turno del cliente
 const rematchBtn = document.getElementById("requestBtn");
 const playerBadge = document.getElementById("playerActiveBadge");
 const enemyBadge = document.getElementById("enemyActiveBadge");
@@ -55,6 +51,7 @@ const playerSimbol = document.getElementById("playerActiveSymbol");
 const enemyWin = document.getElementById("enemyWin");
 const enemySimbol = document.getElementById("enemySimbol");
 const playerWin = document.getElementById("playerActiveWin");
+const codice = document.getElementById("code");
 
 document.querySelectorAll(".cella").forEach(cella => {
   cella.addEventListener("click", () => {
@@ -73,7 +70,7 @@ document.querySelectorAll(".cella").forEach(cella => {
                     move : cella.id,
                     winner : "win"
                 };
-                ws.send(JSON.stringify(Request));
+                WebSocket.send(JSON.stringify(Request));
             }, 200); 
             return;
         }
@@ -86,7 +83,7 @@ document.querySelectorAll(".cella").forEach(cella => {
                     move : cella.id,
                     winner : "draw"
                 };
-                ws.send(JSON.stringify(Request));
+                WebSocket.send(JSON.stringify(Request));
             }, 200); 
             return;
         }
@@ -94,7 +91,7 @@ document.querySelectorAll(".cella").forEach(cella => {
             type : "turn",
             move : cella.id,
         };
-        ws.send(JSON.stringify(Request));
+        WebSocket.send(JSON.stringify(Request));
         setUpTurno();
     }
   });
@@ -148,7 +145,7 @@ function rematchRequested(){
         type: "rematch_request"
     };
 
-    ws.send(JSON.stringify(Request));
+    WebSocket.send(JSON.stringify(Request));
 }
 
 function setUpTurno(){
@@ -167,7 +164,7 @@ function setUpTurno(){
     }
 }
 
-ws.on('message', (message) => {
+WebSocket.on('message', (message) => {
 
     const msg = JSON.parse(message);
     switch(msg.type){
@@ -184,7 +181,7 @@ ws.on('message', (message) => {
             playerSimbol = "";
 
         case "roomCreated":
-            document.getElementById("code").innerText = msg.code;
+            codice.innerText = msg.code;
             break;
         case "start":
             enemyUser.innerText = msg.setup.enemyuser;
@@ -207,6 +204,7 @@ ws.on('message', (message) => {
         case "notice":
             document.getElementById(msg.move).innerText = avvSegno;
             if(msg.winner === "draw"){
+                partitaFinita = true;
                 stampa_messaggio("Pareggio","text-bg-warning");
             }
             else{
