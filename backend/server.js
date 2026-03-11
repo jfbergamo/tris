@@ -95,6 +95,11 @@ server.on('connection', (client) => { //event listener che cerca connessioni
             type: 'rematch_requested',
         }));
     }
+    client.sendGuestDisconnected = function() {
+        this.send(JSON.stringify({
+            type: 'guest_disconnected',
+        }));
+    }
 
     client.on('message', (data) => {
         const message = data.toString();
@@ -146,6 +151,18 @@ server.on('connection', (client) => { //event listener che cerca connessioni
     client.on('close', () => {
         console.log('Un client si è disconnesso.');
         // TODO: rimuovere un utente dalla stanza
+        const room = getRoomByClient(rooms, client);
+        if (room === null) return;
+        if (client === room.guest.client) {
+            room.guest.client.sendGuestDisconnected()
+            room.guest.client = { name: null, client: null };
+            return;
+        }
+        if (room.guest.client !== null) {
+            room.guest.client.sendError("L'host si è disconnesso");
+            room.guest.client.close();
+        }
+        rooms.splice(rooms.indexOf(room), 1);
     });
 });
 
