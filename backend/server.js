@@ -61,7 +61,7 @@ function generateCode() { // Genera il codice identificativo della stanza
     return code.join('');
 }
 
-server.rooms = []; // Array vuoto per memorizzare stanze
+const rooms = []; // Array vuoto per memorizzare stanze
 
 server.on('connection', (client) => { // Logica del singolo client
     console.log('Un client si è connesso.');
@@ -113,13 +113,13 @@ server.on('connection', (client) => { // Logica del singolo client
                 if (code === null) { // Se il codice è null crea una nuova stanza
                     const room = new Room();
                     room.host.client = client;
-                    server.rooms.push(room);
+                    rooms.push(room);
                     client.sendRoomCreated(room.code);
                 } else { // Entra nella stanza
                     if (!code.match("^\\d{6}$")) { // Verfica se il codice è valido con una regexp
                         return client.sendError("Codice non valido.")
                     }
-                    const room = getRoomByCode(server.rooms, code);
+                    const room = getRoomByCode(rooms, code);
                     if (room.guest.client !== null) {
                         return client.sendError('Un giocatore è già connessio alla partita.');
                     }
@@ -128,16 +128,16 @@ server.on('connection', (client) => { // Logica del singolo client
                 }
             } break;
             case "move": {
-                const room = getRoomByClient(server.rooms, client);
+                const room = getRoomByClient(rooms, client);
                 room.getEnemy(client).sendMove(message.move);
             } break;
             case "notice": { // Avviso da un client della sua vittoria
-                const room = getRoomByClient(server.rooms, client);
+                const room = getRoomByClient(rooms, client);
                 room.getEnemy(client)
                     .sendNotice(message.win === "win" ? "lost" : message.win);
             } break;
             case "rematch_request": {
-                const room = getRoomByClient(server.rooms, client);
+                const room = getRoomByClient(rooms, client);
                 if (!room.rematchRequested) {
                     room.rematchRequested = true;
                     room.getEnemy().sendRematchRequested();
