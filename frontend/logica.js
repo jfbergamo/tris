@@ -8,7 +8,6 @@ ws.on('open', () => {
     console.log("connesione aperta");
 });
 
-// TODO gestire il codice sbagliato
 const params = new URLSearchParams(window.location.search);
 
 const giocatore = params.get("giocatore")?.trim() || ""; // il ? serve in caso il parametro sia null o vuoto, || se il parametro è null da "" in output
@@ -20,6 +19,8 @@ if(giocatore === ""){
 if(giocatore.length>10){
     window.location.replace("index.html?msg=" + encodeURIComponent("lo username non può superare i 10 caratteri"));
 }
+document.getElementById("playerActive").innerText = params.giocatore;
+
 if(params.has("crea")){
     const Request = {
         type: "join",
@@ -166,9 +167,8 @@ ws.on('message', (message) => {
     const msg = JSON.parse(message);
     switch(msg.type){
         case "error":
-            console.log(msg.message);
+            window.location.replace("index.html?msg=" + new decodeURIComponent(msg.message));
             break;
-
         case "roomCreated":
             document.getElementById("code").innerText = msg.code;
             break;
@@ -203,7 +203,6 @@ ws.on('message', (message) => {
             break;
 
         case "rematch":
-            //todo cambiare roba
             rematchBtn.classList.add("btn-succes");
             rematchBtn.classList.remove("btn-primary");
             rematchBtn.innerText = "accetti il rematch?";
