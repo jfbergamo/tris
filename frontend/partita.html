@@ -4,9 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stanza ${code}</title>
-    <!-- <script src="partita.js"></script> -->
+    <title>Stanza</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="partita-compiled.css">
+    <style>
+        .ratio {
+            pointer-events: none;
+        }
+        .cella {
+            pointer-events: all;
+        }
+    </style>
 </head>
 
 <body>
@@ -17,8 +25,8 @@
                     <h1 class="my-badge">Turno <span id="turn">0</span></h1>
                 </div>
                 <div class="col-4">
-                    <div id="rematch">
-                        <h2 id="result" class="text-center fs-1"></h2>
+                    <div id="rematch" class="d-none">
+                        <h2 id="result" class="text-center fs-1 rounded-pill text-uppercase"></h2>
                         <div class="my-centered">
                             <button id="requestBtn" class="btn btn-success fs-2">Rematch</button>
                         </div>
@@ -39,10 +47,10 @@
                     </div>
                 </div>
                 <div class="col-6">
-                    <table class="table table-bordered border-primary text-center fs-1 align-middle"></table>
+                    <table class="table table-bordered border-primary text-center fs-1 align-middle"> </table>
                 </div>
                 <div class="col-3">
-                    <div id="enemyBadge" class="my-badge enemy text-bg-success">
+                    <div id="enemyBadge" class="my-badge enemy text-bg-secondary">
                         <h6 id="enemy" class="fw-bolder text-uppercase text-center"></h6>
                         <p id="enemySymbol" class="text-center fs-1 fw-bolder"></p>
                         <h6 class="fw-bolder text-uppercase text-center">Vittorie:</h6>
@@ -52,25 +60,6 @@
             </div>
         </main>
     </div>
+    <script src="logica.js"></script>
 </body>
-<script src="logica.js">
-    document.addEventListener("DOMContentLoaded", function(){
-        let table = "";
-        for(let i=0;i<3;i++){
-            table += "<tr>";
-            for(let j=0;j<3;j++){
-                table += `
-                <td>
-                    <div class="ratio ratio-4x3 my-centered">
-                        <span id="cella-${i*3+j+1}" class="cella"></span>
-                    </div>
-                </td>
-                `;
-            }
-            table += "</tr>";
-        }
-        document.querySelector("table").innerHTML = table;
-    });
-</script>
-
 </html>

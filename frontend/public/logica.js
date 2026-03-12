@@ -5,7 +5,6 @@ const giocatore = params.get("giocatore")?.trim() || ""; // il ? serve in caso i
 const stanza = params.get("stanza")?.trim() || "";
 
 ws.addEventListener('open', () => {
-    console.log("connesione aperta");
     if(params.has("crea")){
         const Request = {
             type: "join",
@@ -16,7 +15,7 @@ ws.addEventListener('open', () => {
     }
     else{
         if(stanza === ""){
-            window.location.replace("index.html?msg=" + encodeURIComponent("inserire un codice stanza"));
+            window.location.replace("/?msg=" + encodeURIComponent("inserire un codice stanza"));
         }
         const Request = {
             type: "join",
@@ -25,16 +24,19 @@ ws.addEventListener('open', () => {
         };
         ws.send(JSON.stringify(Request));
         document.getElementById("code").innerText = stanza;
+        document.title = "stanza "+ stanza;
+
     }   
 });
 
 if(giocatore === ""){
-    window.location.replace("index.html?msg=" + encodeURIComponent("inserire un username")); // + encodeURIComponent codifica la stringa in modo che sia più leggibili, params.get la decodifica senza problemi
+    window.location.replace("/?msg=" + encodeURIComponent("inserire un username")); // + encodeURIComponent codifica la stringa in modo che sia più leggibili, params.get la decodifica senza problemi
 }
 if(giocatore.length>10){
-    window.location.replace("index.html?msg=" + encodeURIComponent("lo username non può superare i 10 caratteri"));
+    window.location.replace("/?msg=" + encodeURIComponent("lo username non può superare i 10 caratteri"));
 }
 document.getElementById("playerActive").innerText = giocatore;
+//document.getElementById("playerActive").innerText = giocatore;
 
 let partitaFinita = false;
 let mioSegno; // il mio simbolo
@@ -45,54 +47,71 @@ const playerBadge = document.getElementById("playerActiveBadge");
 const enemyBadge = document.getElementById("enemyBadge");
 const turnCount = document.getElementById("turn");
 const enemyUser = document.getElementById("enemy");
-const playerSimbol = document.getElementById("playerActiveSymbol");
+let playerSimbol = document.getElementById("playerActiveSymbol");
 const enemyWin = document.getElementById("enemyWin");
-const enemySymbol = document.getElementById("enemySymbol");
+let enemySymbol = document.getElementById("enemySymbol");
 const playerWin = document.getElementById("playerActiveWin");
 const codice = document.getElementById("code");
 
-document.querySelectorAll(".cella").forEach(cella => {
-  cella.addEventListener("click", () => {
-    if (cella.innerText === "" && !partitaFinita && tuoTurno) {
-        tuoTurno = false;
-        cella.innerText = mioSegno;
-
-        if (controllaVittoria()) {
-            partitaFinita = true;
-            setTimeout(() => { 
-                stampa_messaggio("Hai Vinto!","text-bg-success");
-                playerWin.innerText = Number(playerWin.innerText) + 1;
-
-                const Request = {
-                    type : "notice",
-                    move : cella.id,
-                    winner : "win"
-                };
-                ws.send(JSON.stringify(Request));
-            }, 200); 
-            return;
-        }
-
-        if (controllaPareggio()) { 
-            setTimeout(() => { 
-                stampa_messaggio("pareggio","text-bg-warning");
-                const Request = {
-                    type : "notice",
-                    move : cella.id,
-                    winner : "draw"
-                };
-                ws.send(JSON.stringify(Request));
-            }, 200); 
-            return;
-        }
-        const Request = {
-            type : "turn",
-            move : cella.id,
-        };
-        ws.send(JSON.stringify(Request));
-        setUpTurno();
+// crea tabella
+let table = "";
+for(let i=0;i<3;i++){
+    table += "<tr>";
+    for(let j=0;j<3;j++){
+        table += `
+        <td>
+            <div class="ratio ratio-4x3 my-centered">
+                <span id="cella-${i*3+j+1}" class="cella"></span>
+            </div>
+        </td>`;
     }
-  });
+    table += "</tr>";
+}
+document.querySelector(".table").innerHTML = table;
+
+document.querySelectorAll("td").forEach(td => {
+    td.addEventListener("click", () => {
+        const cella = td.querySelector(".cella");
+        if (cella.innerText === "" && !partitaFinita && tuoTurno) {
+            tuoTurno = false;
+            cella.innerText = mioSegno;
+
+            
+            const Request = { 
+                type: "move", 
+                move: cella.id
+            };
+            ws.send(JSON.stringify(Request));
+            console.log("messaggio inviato");
+
+            if (controllaVittoria()) {
+                partitaFinita = true;
+                setTimeout(() => {
+                    stampa_messaggio("Hai Vinto!", "text-bg-success");
+                    playerWin.innerText = Number(playerWin.innerText) + 1;
+                    const Request = { 
+                        type: "notice",
+                        win: "win"
+                    };
+                    console.log(Request);
+                    ws.send(JSON.stringify(Request));
+                }, 400);
+                return;
+            }
+            if (controllaPareggio()) {
+                setTimeout(() => {
+                    stampa_messaggio("pareggio", "text-bg-warning");
+                    const Request = { 
+                        type: "notice", 
+                        win: "draw"
+                    };
+                    ws.send(JSON.stringify(Request));
+                }, 400);
+                return;
+            }
+            setUpTurno();
+        }
+    });
 });
 
 function controllaVittoria() {
@@ -114,7 +133,8 @@ function controllaVittoria() {
 function controllaPareggio() { 
     const celle = document.querySelectorAll(".cella");
     for (let cella of celle) { 
-            return cella.textContent === ""; 
+            if( cella.textContent === "")
+                return false; 
     }
     return true; 
 }
@@ -122,20 +142,24 @@ function controllaPareggio() {
 function stampa_messaggio(msg, addclass) { 
     document.getElementById("result").innerText = msg;
     document.getElementById("result").classList.add(addclass);
-    document.getElementById("rematch").classList.remove("d_none");
+    document.getElementById("rematch").classList.remove("d-none");
 }
 
 rematchBtn.addEventListener("click", rematchRequested);
 
 function pulisci(){
-    document.getElementById("rematch").classList.add("d_none");
+    let result = document.querySelector("#result");
+    result.classList.remove("text-bg-success");
+    result.classList.remove("text-bg-danger");
+    result.classList.remove("text-bg-warning");
+    document.getElementById("rematch").classList.add("d-none");
+    rematchBtn.classList.remove("disabled");
+    rematchBtn.innerText = "Rematch";
 
     document.querySelectorAll(".cella").forEach(cella =>{
         cella.innerText = "";
     })
 
-    rematchBtn.classList.remove("btn-succes");
-    rematchBtn.classList.add("btn-primary");
     rematchBtn.innerText = "rematch";
     turnCount.innerText = "0";
 }
@@ -144,6 +168,9 @@ function rematchRequested(){
     const Request = {
         type: "rematch_request"
     };
+
+    rematchBtn.classList.add("disabled");
+    rematchBtn.innerText = "richiesta inviata";
 
     ws.send(JSON.stringify(Request));
 }
@@ -167,10 +194,9 @@ function setUpTurno(){
 ws.addEventListener('message', (message) => {
 
     const msg = JSON.parse(message.data);
-    console.log(msg);
     switch(msg.type){
         case "error":
-            window.location.replace("index.html?msg=" + decodeURIComponent(msg.message));
+            window.location.replace("/?msg=" + decodeURIComponent(msg.message));
             break;
         
         case "guest_disconected":
@@ -178,11 +204,12 @@ ws.addEventListener('message', (message) => {
             enemyUser.innerText = "";
             enemyWin.innerText = "0";
             playerWin.innerText = "0";
-            enemySymbol = "";
-            playerSimbol = "";
+            enemySymbol.innerText = "";
+            playerSimbol.innerText = "";
 
         case "room_created":
             codice.innerText = msg.code;
+            document.title = "stanza " + msg.code;
             break;
         case "start":
             enemyUser.innerText = msg.setup.enemy_name;
@@ -190,21 +217,22 @@ ws.addEventListener('message', (message) => {
             playerSimbol.innerText = mioSegno;
             avvSegno = mioSegno == "X" ? "O" : "X";
             enemySymbol.innerText = avvSegno;
-            tuoTurno = msg.setup.yourturn === "true";
+            tuoTurno = msg.setup.your_turn;
             pulisci();
             setUpTurno();
             partitaFinita = false;
             break;
 
-        case "turn":
+        case "move":
+            console.log("messaggio ricevuto");
             document.getElementById(msg.move).innerText = avvSegno;
             tuoTurno = true;
             setUpTurno();
             break;
 
         case "notice":
-            document.getElementById(msg.move).innerText = avvSegno;
-            if(msg.winner === "draw"){
+            console.log(msg);
+            if(msg.win === "draw"){
                 partitaFinita = true;
                 stampa_messaggio("Pareggio","text-bg-warning");
             }
@@ -215,7 +243,7 @@ ws.addEventListener('message', (message) => {
             }
             break;
 
-        case "rematch":
+        case "rematch_requested":
             rematchBtn.classList.add("btn-succes");
             rematchBtn.classList.remove("btn-primary");
             rematchBtn.innerText = "accetti il rematch?";
