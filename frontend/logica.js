@@ -24,6 +24,8 @@ ws.addEventListener('open', () => {
         };
         ws.send(JSON.stringify(Request));
         document.getElementById("code").innerText = stanza;
+        document.title = "stanza "+ stanza;
+
     }   
 });
 
@@ -207,7 +209,7 @@ ws.addEventListener('message', (message) => {
 
         case "room_created":
             codice.innerText = msg.code;
-            document.title = "stanza" + msg.code;
+            document.title = "stanza " + msg.code;
             break;
         case "start":
             enemyUser.innerText = msg.setup.enemy_name;
