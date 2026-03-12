@@ -1,5 +1,5 @@
 # arm32v7/node:24 -> immagine per sistemi ARM a 32-bit (es. Raspberry Pi)
-# FROM arm32v7/node:24
+# FROM arm32v7/node
 # node:24 immagine per tutti gli altri sistemi
 FROM node:24
 
