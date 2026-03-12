@@ -150,7 +150,7 @@ server.on('connection', (client) => { // Logica del singolo client
                 const room = getRoomByClient(rooms, client);
                 if (!room.rematchRequested) {
                     room.rematchRequested = true;
-                    room.getEnemy().sendRematchRequested();
+                    room.getEnemy(client).sendRematchRequested();
                     console.log(`GAME: a player asked a rematch on room ${room.code}`);
                 } else {
                     room.rematchRequested = false;
