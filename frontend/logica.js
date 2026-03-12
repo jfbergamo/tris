@@ -147,6 +147,10 @@ function stampa_messaggio(msg, addclass) {
 rematchBtn.addEventListener("click", rematchRequested);
 
 function pulisci(){
+    let result = document.querySelector("#result");
+    result.classList.remove("text-bg-success");
+    result.classList.remove("text-bg-danger");
+    result.classList.remove("text-bg-warning");
     document.getElementById("rematch").classList.add("d-none");
     rematchBtn.classList.remove("disabled");
     rematchBtn.innerText = "Rematch";
