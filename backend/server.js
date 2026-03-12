@@ -87,9 +87,10 @@ server.on('connection', (client) => { // Logica del singolo client
             move: move
         }));
     };
-    client.sendNotice = function(win) {
+    client.sendNotice = function(move, win) {
         this.send(JSON.stringify({
             type: 'notice',
+            move: move,
             win: win
         }));
     }
@@ -143,7 +144,7 @@ server.on('connection', (client) => { // Logica del singolo client
             case "notice": { // Avviso da un client della sua vittoria
                 const room = getRoomByClient(rooms, client);
                 room.getEnemy(client)
-                    .sendNotice(message.win === "win" ? "lost" : message.win);
+                    .sendNotice(message.move, message.win === "win" ? "lost" : message.win);
                 console.log(`GAME: A user finished a game on room ${room.code}`);
             } break;
             case "rematch_request": {

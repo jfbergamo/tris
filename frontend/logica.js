@@ -82,27 +82,35 @@ document.querySelectorAll("td").forEach(td => {
                     const Request = { 
                         type: "notice", 
                         move: cella.id, 
-                        winner: "win" };
+                        win: "win" };
+                    console.log(Request);
                     ws.send(JSON.stringify(Request));
-                }, 200);
+                }, 400);
                 return;
             }
-
-            if (controllaPareggio()) {
+            else if (controllaPareggio()) {
                 setTimeout(() => {
                     stampa_messaggio("pareggio", "text-bg-warning");
-                    const Request = { type: "notice", move: cella.id, winner: "draw" };
+                    const Request = { 
+                        type: "notice", 
+                        move: cella.id, 
+                        win: "draw" };
                     ws.send(JSON.stringify(Request));
-                }, 200);
+                }, 400);
                 return;
             }
+            else{
+                const Request = { 
+                    type: "move", 
+                    move: cella.id };
+                ws.send(JSON.stringify(Request));
+                console.log("messaggio inviato");
+                setUpTurno();
+            }
+            
+            
 
-            const Request = { 
-                type: "move", 
-                move: cella.id };
-            ws.send(JSON.stringify(Request));
-            console.log("messaggio inviato");
-            setUpTurno();
+            
         }
     });
 });
@@ -135,7 +143,7 @@ function controllaPareggio() {
 function stampa_messaggio(msg, addclass) { 
     document.getElementById("result").innerText = msg;
     document.getElementById("result").classList.add(addclass);
-    document.getElementById("rematch").classList.remove("d_none");
+    document.getElementById("rematch").classList.remove("d-none");
 }
 
 rematchBtn.addEventListener("click", rematchRequested);
@@ -216,8 +224,10 @@ ws.addEventListener('message', (message) => {
             break;
 
         case "notice":
+            console.log(msg);
+            console.log(document.getElementById(msg.move));
             document.getElementById(msg.move).innerText = avvSegno;
-            if(msg.winner === "draw"){
+            if(msg.win === "draw"){
                 partitaFinita = true;
                 stampa_messaggio("Pareggio","text-bg-warning");
             }
