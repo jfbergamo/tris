@@ -1,0 +1,11 @@
+services:
+  backend:
+    build: ./backend/
+    restart: unless-stopped
+    ports:
+      - '6767:6767'
+  frontend:
+    build: ./frontend/
+    restart: unless-stopped
+    ports:
+      - '6942:8080'
