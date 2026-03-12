@@ -15,7 +15,7 @@ ws.addEventListener('open', () => {
     }
     else{
         if(stanza === ""){
-            window.location.replace("index.html?msg=" + encodeURIComponent("inserire un codice stanza"));
+            window.location.replace("/?msg=" + encodeURIComponent("inserire un codice stanza"));
         }
         const Request = {
             type: "join",
@@ -30,10 +30,10 @@ ws.addEventListener('open', () => {
 });
 
 if(giocatore === ""){
-    window.location.replace("index.html?msg=" + encodeURIComponent("inserire un username")); // + encodeURIComponent codifica la stringa in modo che sia più leggibili, params.get la decodifica senza problemi
+    window.location.replace("/?msg=" + encodeURIComponent("inserire un username")); // + encodeURIComponent codifica la stringa in modo che sia più leggibili, params.get la decodifica senza problemi
 }
 if(giocatore.length>10){
-    window.location.replace("index.html?msg=" + encodeURIComponent("lo username non può superare i 10 caratteri"));
+    window.location.replace("/?msg=" + encodeURIComponent("lo username non può superare i 10 caratteri"));
 }
 document.getElementById("playerActive").innerText = giocatore;
 //document.getElementById("playerActive").innerText = giocatore;
@@ -196,7 +196,7 @@ ws.addEventListener('message', (message) => {
     const msg = JSON.parse(message.data);
     switch(msg.type){
         case "error":
-            window.location.replace("index.html?msg=" + decodeURIComponent(msg.message));
+            window.location.replace("/?msg=" + decodeURIComponent(msg.message));
             break;
         
         case "guest_disconected":
