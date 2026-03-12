@@ -3,15 +3,18 @@
   "version": "1.0.0",
   "description": "uso di variabili html sostituite da js",
   "scripts": {
-    "sass": "for f in *.scss; do sass --quiet-deps \"$f\" \"${f%.scss}-compiled.css\"; done",
-    "sass:watch": "while true; do for f in *.scss; do sass --quiet-deps \"$f\" \"${f%.scss}-compiled.css\"; done; sleep 1; done"
+    "sass": "for f in *.scss; do sass --quiet-deps \"$f\" \"./public/${f%.scss}-compiled.css\"; done",
+    "sass:watch": "while true; do for f in *.scss; do sass --quiet-deps \"$f\" \"${f%.scss}-compiled.css\"; done; sleep 1; done",
+    "serve": "npm run sass && node index.js"
   },
   "devDependencies": {
     "sass": "^1.72.0"
   },
   "author": "",
   "license": "ISC",
+  "type": "module",
   "dependencies": {
-    "bootstrap": "^5.3.8"
+    "bootstrap": "^5.3.8",
+    "express": "^5.2.1"
   }
 }
