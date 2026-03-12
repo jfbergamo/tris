@@ -147,14 +147,14 @@ function stampa_messaggio(msg, addclass) {
 rematchBtn.addEventListener("click", rematchRequested);
 
 function pulisci(){
-    document.getElementById("rematch").classList.add("d_none");
+    document.getElementById("rematch").classList.add("d-none");
+    rematchBtn.classList.remove("disabled");
+    rematchBtn.innerText = "Rematch";
 
     document.querySelectorAll(".cella").forEach(cella =>{
         cella.innerText = "";
     })
 
-    rematchBtn.classList.remove("btn-succes");
-    rematchBtn.classList.add("btn-primary");
     rematchBtn.innerText = "rematch";
     turnCount.innerText = "0";
 }
@@ -163,6 +163,9 @@ function rematchRequested(){
     const Request = {
         type: "rematch_request"
     };
+
+    rematchBtn.classList.add("disabled");
+    rematchBtn.innerText = "richiesta inviata";
 
     ws.send(JSON.stringify(Request));
 }
@@ -234,7 +237,7 @@ ws.addEventListener('message', (message) => {
             }
             break;
 
-        case "rematch":
+        case "rematch_requested":
             rematchBtn.classList.add("btn-succes");
             rematchBtn.classList.remove("btn-primary");
             rematchBtn.innerText = "accetti il rematch?";
