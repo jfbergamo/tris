@@ -101,7 +101,6 @@ document.querySelectorAll("td").forEach(td => {
                     stampa_messaggio("pareggio", "text-bg-warning");
                     const Request = { 
                         type: "notice", 
-                        move: cella.id, 
                         win: "draw"
                     };
                     ws.send(JSON.stringify(Request));
