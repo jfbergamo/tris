@@ -90,7 +90,6 @@ server.on('connection', (client) => { // Logica del singolo client
     client.sendNotice = function(move, win) {
         this.send(JSON.stringify({
             type: 'notice',
-            move: move,
             win: win
         }));
     }

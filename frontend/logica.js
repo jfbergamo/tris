@@ -74,43 +74,41 @@ document.querySelectorAll("td").forEach(td => {
             tuoTurno = false;
             cella.innerText = mioSegno;
 
+            
+            const Request = { 
+                type: "move", 
+                move: cella.id
+            };
+            ws.send(JSON.stringify(Request));
+            console.log("messaggio inviato");
+
             if (controllaVittoria()) {
                 partitaFinita = true;
                 setTimeout(() => {
                     stampa_messaggio("Hai Vinto!", "text-bg-success");
                     playerWin.innerText = Number(playerWin.innerText) + 1;
                     const Request = { 
-                        type: "notice", 
-                        move: cella.id, 
-                        win: "win" };
+                        type: "notice",
+                        win: "win"
+                    };
                     console.log(Request);
                     ws.send(JSON.stringify(Request));
                 }, 400);
                 return;
             }
-            else if (controllaPareggio()) {
+            if (controllaPareggio()) {
                 setTimeout(() => {
                     stampa_messaggio("pareggio", "text-bg-warning");
                     const Request = { 
                         type: "notice", 
                         move: cella.id, 
-                        win: "draw" };
+                        win: "draw"
+                    };
                     ws.send(JSON.stringify(Request));
                 }, 400);
                 return;
             }
-            else{
-                const Request = { 
-                    type: "move", 
-                    move: cella.id };
-                ws.send(JSON.stringify(Request));
-                console.log("messaggio inviato");
-                setUpTurno();
-            }
-            
-            
-
-            
+            setUpTurno();
         }
     });
 });
@@ -225,8 +223,6 @@ ws.addEventListener('message', (message) => {
 
         case "notice":
             console.log(msg);
-            console.log(document.getElementById(msg.move));
-            document.getElementById(msg.move).innerText = avvSegno;
             if(msg.win === "draw"){
                 partitaFinita = true;
                 stampa_messaggio("Pareggio","text-bg-warning");
