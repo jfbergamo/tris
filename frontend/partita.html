@@ -4,9 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stanza ${code}</title>
-    <!-- <script src="partita.js"></script> -->
+    <title>Stanza</title>
     <link rel="stylesheet" href="partita-compiled.css">
+    <style>
+        .ratio {
+            pointer-events: none;
+        }
+        .cella {
+            pointer-events: all;
+        }
+    </style>
 </head>
 
 <body>
@@ -17,7 +24,7 @@
                     <h1 class="my-badge">Turno <span id="turn">0</span></h1>
                 </div>
                 <div class="col-4">
-                    <div id="rematch">
+                    <div id="rematch" class="d-none">
                         <h2 id="result" class="text-center fs-1"></h2>
                         <div class="my-centered">
                             <button id="requestBtn" class="btn btn-success fs-2">Rematch</button>
@@ -39,7 +46,23 @@
                     </div>
                 </div>
                 <div class="col-6">
-                    <table class="table table-bordered border-primary text-center fs-1 align-middle"></table>
+                    <table class="table table-bordered border-primary text-center fs-1 align-middle">
+                        <tr>
+                            <td><div class="ratio ratio-4x3 my-centered"><span id="cella-1" class="cella"></span></div></td>
+                            <td><div class="ratio ratio-4x3 my-centered"><span id="cella-2" class="cella"></span></div></td>
+                            <td><div class="ratio ratio-4x3 my-centered"><span id="cella-3" class="cella"></span></div></td>
+                        </tr>
+                        <tr>
+                            <td><div class="ratio ratio-4x3 my-centered"><span id="cella-4" class="cella"></span></div></td>
+                            <td><div class="ratio ratio-4x3 my-centered"><span id="cella-5" class="cella"></span></div></td>
+                            <td><div class="ratio ratio-4x3 my-centered"><span id="cella-6" class="cella"></span></div></td>
+                        </tr>
+                        <tr>
+                            <td><div class="ratio ratio-4x3 my-centered"><span id="cella-7" class="cella"></span></div></td>
+                            <td><div class="ratio ratio-4x3 my-centered"><span id="cella-8" class="cella"></span></div></td>
+                            <td><div class="ratio ratio-4x3 my-centered"><span id="cella-9" class="cella"></span></div></td>
+                        </tr>
+                    </table>
                 </div>
                 <div class="col-3">
                     <div id="enemyBadge" class="my-badge enemy text-bg-success">
@@ -52,25 +75,6 @@
             </div>
         </main>
     </div>
+    <script src="logica.js"></script>
 </body>
-<script src="logica.js">
-    document.addEventListener("DOMContentLoaded", function(){
-        let table = "";
-        for(let i=0;i<3;i++){
-            table += "<tr>";
-            for(let j=0;j<3;j++){
-                table += `
-                <td>
-                    <div class="ratio ratio-4x3 my-centered">
-                        <span id="cella-${i*3+j+1}" class="cella"></span>
-                    </div>
-                </td>
-                `;
-            }
-            table += "</tr>";
-        }
-        document.querySelector("table").innerHTML = table;
-    });
-</script>
-
 </html>
