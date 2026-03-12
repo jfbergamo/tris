@@ -24,6 +24,8 @@ ws.addEventListener('open', () => {
         };
         ws.send(JSON.stringify(Request));
         document.getElementById("code").innerText = stanza;
+        document.title = "stanza "+ stanza;
+
     }   
 });
 
@@ -52,7 +54,7 @@ const playerWin = document.getElementById("playerActiveWin");
 const codice = document.getElementById("code");
 
 // crea tabella
-/*let table = "";
+let table = "";
 for(let i=0;i<3;i++){
     table += "<tr>";
     for(let j=0;j<3;j++){
@@ -65,7 +67,7 @@ for(let i=0;i<3;i++){
     }
     table += "</tr>";
 }
-document.querySelector(".table").innerHTML = table;*/
+document.querySelector(".table").innerHTML = table;
 
 document.querySelectorAll("td").forEach(td => {
     td.addEventListener("click", () => {
@@ -207,6 +209,7 @@ ws.addEventListener('message', (message) => {
 
         case "room_created":
             codice.innerText = msg.code;
+            document.title = "stanza " + msg.code;
             break;
         case "start":
             enemyUser.innerText = msg.setup.enemy_name;
