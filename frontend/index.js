@@ -14,7 +14,7 @@ app.get('/partita', (_, res) => {
 });
 
 
-app.use(express.static('public'));
+app.use(express.static(__dirname + '/public'));
 
 app.listen(PORT, () => {
     console.log(`In ascolto su http://localhost:${PORT}/`)
