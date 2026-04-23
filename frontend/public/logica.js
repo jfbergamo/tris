@@ -1,4 +1,4 @@
-const ws = new WebSocket("ws://localhost:6767");
+const ws = new WebSocket("wss://tris-api.bestialladra.it");
 
 const params = new URLSearchParams(window.location.search);
 const giocatore = params.get("giocatore")?.trim() || ""; // il ? serve in caso il parametro sia null o vuoto, || se il parametro è null da "" in output
